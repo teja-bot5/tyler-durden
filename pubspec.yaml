@@ -1,0 +1,35 @@
+name: tyler
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  drift: ^2.35.3
+  flutter:
+    sdk: flutter
+  flutter_local_notifications: ^22.3.2
+  flutter_riverpod: ^3.4.3
+  flutter_secure_storage: ^11.2.0
+  flutter_timezone: ^5.1.1
+  go_router: ^18.1.1
+  http: ^1.6.0
+  just_audio: ^0.10.6
+  path_provider: ^2.1.6
+  permission_handler: ^13.0.2
+  record: ^7.1.2
+  sqlite3_flutter_libs: ^0.6.0+eol
+  timezone: ^0.11.2
+  uuid: ^4.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.35.2
+  build_runner: ^2.17.1
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,76 @@
+import 'dart:ui';
+
+import '../../../core/theme/inks.dart';
+import '../../../core/util/format.dart';
+import '../data/database.dart';
+
+/// He is holding it: set to come back, and not back yet.
+bool isHolding(Message m) =>
+    m.deliveryMode != DeliveryMode.keep && m.deliveredAt == null;
+
+/// The tape's line, or null when there is nothing true to say.
+String? tapeLine(List<Message> messages) {
+  final n = messages.where(isHolding).length;
+  if (n == 0) return null;
+  return "I'M KEEPING $n OF THESE.";
+}
+
+/// Paper tone by real age.
+Color slipTone(Message m, DateTime now) {
+  final days = now.difference(m.createdAt).inDays;
+  if (days < 1) return Inks.stock;
+  if (days <= 7) return Inks.aged1;
+  if (days <= 30) return Inks.aged2;
+  return Inks.nicotine;
+}
+
+/// Age printed as words, so it never relies on tone alone.
+String ageWords(Message m, DateTime now) {
+  final days = now.difference(m.createdAt).inDays;
+  if (days < 1) return 'today';
+  if (days == 1) return '1 day old';
+  return '$days days old';
+}
+
+/// "Voice · 0:42" or "Written".
+String kindWords(Message m) {
+  final ms = m.durationMs;
+  if (m.kind == MessageKind.voice) {
+    return ms == null ? 'Voice' : 'Voice · ${Fmt.duration(ms)}';
+  }
+  return 'Written';
+}
+
+/// The first line of your words, if there are any.
+String? firstLine(Message m) {
+  final text = m.body?.trim();
+  if (text == null || text.isEmpty) return null;
+  return text.split('\n').first.trim();
+}
+
+/// Where it stands with him, in words.
+String deliveryWords(Message m, DateTime now) {
+  final delivered = m.deliveredAt;
+  if (m.outcome == Outcome.letGo) return 'You let it go';
+  if (m.outcome == Outcome.stillTrue) return 'Still true';
+  if (delivered != null) return 'Came back ${Fmt.dayMonth(delivered)}';
+  return switch (m.deliveryMode) {
+    DeliveryMode.keep => 'Kept',
+    DeliveryMode.random => "He'll bring it back",
+    DeliveryMode.exact => 'Back ${Fmt.backAt(m.deliverAt!, now)}',
+  };
+}
+
+/// Shown when exact alarms are refused and he is still holding it.
+const lateWords = 'He may be a few minutes late';
+
+/// Where his voice stands, in words. Null when there is nothing to say.
+String? voiceWords(Message m) {
+  return switch (m.voiceStatus) {
+    VoiceStatus.none => null,
+    VoiceStatus.pending => 'Making his voice',
+    VoiceStatus.ready => 'His voice ready',
+    VoiceStatus.offline => "No signal. He'll use your voice, made rough.",
+    VoiceStatus.failed => m.voiceError ?? 'His voice failed.',
+  };
+}
