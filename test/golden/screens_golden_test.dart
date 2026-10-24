@@ -119,6 +119,16 @@ void main() {
       await shot(tester, 'record_when_decide');
     });
 
+    testWidgets('when at 200% font', (tester) async {
+      await pumpScreen(
+        tester,
+        Rig(),
+        screen: const RecordScreen(initialStage: RecordStage.when),
+        textScale: 2,
+      );
+      await shot(tester, 'record_when_200');
+    });
+
     testWidgets('leaving', (tester) async {
       final s = await open(tester, RecordStage.leaving);
       s.debugShow(elapsed: const Duration(seconds: 12), levels: wave());
@@ -174,6 +184,19 @@ void main() {
         ),
       );
       await shot(tester, 'write_when');
+    });
+
+    testWidgets('when at 200% font', (tester) async {
+      await pumpScreen(
+        tester,
+        Rig(),
+        screen: const WriteScreen(
+          initialText: 'Book the flight to Lisbon.',
+          initialStage: WriteStage.when,
+        ),
+        textScale: 2,
+      );
+      await shot(tester, 'write_when_200');
     });
   });
 
