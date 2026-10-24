@@ -40,6 +40,7 @@ void main() {
     expect(find.text("YOU FORGOT. I DIDN'T."), findsOneWidget);
     expect(find.text('Still true'), findsOneWidget);
     expect(find.text('Let it go'), findsOneWidget);
+    expect(find.text('Tap to hear it again'), findsOneWidget);
 
     await tester.tap(find.text('Let it go'));
     await settle(tester, 600);
