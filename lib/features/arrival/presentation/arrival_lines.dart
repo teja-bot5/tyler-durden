@@ -1,9 +1,10 @@
 import '../../../core/util/format.dart';
 import '../../messages/data/database.dart';
 
-/// "You said this on 13 Oct, in the evening. He kept it 11 days."
+/// "You said this on 13 Oct, in the evening. He kept it 7 days."
 String arrivalContext(Message m, DateTime now) {
-  final kept = Fmt.span(now.difference(m.createdAt));
+  // He held it until it came back, not until you opened it.
+  final kept = Fmt.span((m.deliveredAt ?? now).difference(m.createdAt));
   return 'You said this on ${Fmt.dayMonth(m.createdAt)}, '
       '${Fmt.partOfDay(m.createdAt)}. He kept it $kept.';
 }

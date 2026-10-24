@@ -261,6 +261,17 @@ class _ArrivalState extends ConsumerState<_Arrival>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: Space.s32),
+                      // After it plays, the burn stays as the way to hear it again.
+                      if (after && !textOnly && _error == null) ...[
+                        _PlayControl(
+                          progress: 1,
+                          playing: false,
+                          started: false,
+                          heard: true,
+                          onTap: _tapBurn,
+                        ),
+                        const SizedBox(height: Space.s32),
+                      ],
                       if (after)
                         _After(
                           message: m,
@@ -348,16 +359,20 @@ class _PlayControl extends StatelessWidget {
     required this.playing,
     required this.started,
     required this.onTap,
+    this.heard = false,
   });
 
   final double progress;
   final bool playing;
   final bool started;
+  final bool heard;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final hint = !started
+    final hint = heard
+        ? 'Tap to hear it again'
+        : !started
         ? 'Tap to play'
         : playing
         ? 'Tap to pause'
@@ -366,7 +381,11 @@ class _PlayControl extends StatelessWidget {
       children: [
         Semantics(
           button: true,
-          label: playing ? 'Pause' : 'Play his message',
+          label: playing
+              ? 'Pause'
+              : heard
+              ? 'Play it again'
+              : 'Play his message',
           value: started ? '${(progress * 100).round()} percent' : null,
           excludeSemantics: true,
           child: GestureDetector(

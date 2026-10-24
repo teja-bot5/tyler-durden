@@ -122,8 +122,8 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// The one dialog in the app: edit a secret. Returns null when cancelled,
-/// an empty string to clear.
+/// The one dialog in the app: edit a secret. Returns null when cancelled;
+/// an empty value clears it.
 Future<String?> showSecretDialog(
   BuildContext context, {
   required String title,
@@ -202,22 +202,23 @@ class _SecretDialogState extends State<_SecretDialog> {
             ),
           ),
           const SizedBox(height: Space.s12),
-          Text(widget.help, style: TylerType.note),
+          Text(
+            '${widget.help} Save it empty to remove it.',
+            style: TylerType.note,
+          ),
         ],
       ),
       actions: [
         TextButton(
           style: action,
-          onPressed: () => Navigator.pop(context, ''),
-          child: const Text('Clear'),
-        ),
-        TextButton(
-          style: action,
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
-        TextButton(
-          style: action,
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: Inks.toner,
+            foregroundColor: Inks.stock,
+          ),
           onPressed: () => Navigator.pop(context, _controller.text),
           child: const Text('Save'),
         ),
