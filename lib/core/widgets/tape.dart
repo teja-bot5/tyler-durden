@@ -5,6 +5,10 @@ import 'package:flutter/material.dart';
 import '../theme/theme.dart';
 import 'stencil.dart';
 
+/// The tape grows with the font scale only this far, so it never buries
+/// the slips it is laid across.
+const tapeMaxTextScale = 1.3;
+
 /// The Tape: a soap strip at −4° carrying his first-person line.
 /// Never placed over a control; it ignores touches.
 ///
@@ -63,7 +67,10 @@ class _TapeState extends State<Tape> with SingleTickerProviderStateMixin {
                 horizontal: Space.s16,
                 vertical: Space.s8,
               ),
-              child: Stencil(widget.line, maxLines: 2),
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: tapeMaxTextScale,
+                child: Stencil(widget.line, maxLines: 2),
+              ),
             ),
           ),
         ),

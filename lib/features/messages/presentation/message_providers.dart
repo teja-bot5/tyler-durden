@@ -20,7 +20,9 @@ class LandingNotifier extends Notifier<String?> {
 
   void land(String id) => state = id;
 
-  void clear() => state = null;
+  void clear() {
+    if (ref.mounted) state = null;
+  }
 }
 
 final landingProvider = NotifierProvider<LandingNotifier, String?>(
