@@ -18,7 +18,9 @@ dependencies:
   http: ^1.6.0
   just_audio: ^0.10.6
   path_provider: ^2.1.6
-  permission_handler: ^13.0.2
+  # 13.x pulls permission_handler_android 14, which hard-codes compileSdk 37;
+  # the Flutter template's AGP cannot resolve that platform yet.
+  permission_handler: ^12.0.3
   record: ^7.1.2
   sqlite3_flutter_libs: ^0.6.0+eol
   timezone: ^0.11.2

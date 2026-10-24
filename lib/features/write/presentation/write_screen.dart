@@ -87,8 +87,8 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  height: Space.s72,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: Space.s72),
                   child: Row(
                     children: [
                       IconButton(
@@ -112,24 +112,28 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                   ),
                 ),
                 const SizedBox(height: Space.s16),
-                switch (_stage) {
-                  WriteStage.writing => FilledButton(
-                    onPressed: _text.isEmpty
-                        ? null
-                        : () {
-                            FocusScope.of(context).unfocus();
-                            setState(() => _stage = WriteStage.when);
-                          },
-                    child: const Text('Keep'),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: switch (_stage) {
+                      WriteStage.writing => FilledButton(
+                        onPressed: _text.isEmpty
+                            ? null
+                            : () {
+                                FocusScope.of(context).unfocus();
+                                setState(() => _stage = WriteStage.when);
+                              },
+                        child: const Text('Keep'),
+                      ),
+                      WriteStage.when => WhenStep(onChosen: _keep),
+                      WriteStage.leaving => LeaveChoice(
+                        onKeep: _text.isEmpty
+                            ? _leave
+                            : () => unawaited(_keep(const KeepIt())),
+                        onThrow: _leave,
+                      ),
+                    },
                   ),
-                  WriteStage.when => WhenStep(onChosen: _keep),
-                  WriteStage.leaving => LeaveChoice(
-                    onKeep: _text.isEmpty
-                        ? _leave
-                        : () => unawaited(_keep(const KeepIt())),
-                    onThrow: _leave,
-                  ),
-                },
+                ),
                 const SizedBox(height: Space.s16),
               ],
             ),

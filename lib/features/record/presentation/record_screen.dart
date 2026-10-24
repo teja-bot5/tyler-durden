@@ -274,8 +274,8 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  height: Space.s72,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: Space.s72),
                   child: Row(
                     children: [
                       IconButton(
@@ -297,7 +297,15 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
                   ),
                 ),
                 Expanded(child: _middle(note)),
-                _bottom(note),
+                // Loose, so the "when" step scrolls instead of overflowing
+                // at large font scales.
+                if (_stage == RecordStage.when || _stage == RecordStage.leaving)
+                  Flexible(
+                    flex: 3,
+                    child: SingleChildScrollView(child: _bottom(note)),
+                  )
+                else
+                  _bottom(note),
                 const SizedBox(height: Space.s24),
               ],
             ),
