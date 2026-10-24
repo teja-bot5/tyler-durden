@@ -1,5 +1,5 @@
 name: tyler
-description: "A new Flutter project."
+description: "Leave yourself something. He brings it back when you've forgotten it."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -33,3 +33,18 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/fonts/OFL.txt
+    - assets/private/
+
+  fonts:
+    - family: BigShouldersStencilDisplay
+      fonts:
+        - asset: assets/fonts/BigShouldersStencilDisplay.ttf
+    - family: CourierPrime
+      fonts:
+        - asset: assets/fonts/CourierPrime-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/CourierPrime-Bold.ttf
+          weight: 700

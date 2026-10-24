@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:tyler/core/audio/player.dart';
 import 'package:tyler/features/delivery/data/notification_service.dart';
@@ -66,6 +67,7 @@ class FakeRecorder implements Recorder {
 
   @override
   Future<void> start(String path) async {
+    File(path).writeAsBytesSync([0, 1, 2]);
     recording = true;
     this.path = path;
   }

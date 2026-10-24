@@ -16,13 +16,13 @@ class OverprintShout extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TylerType.shout;
     final words = text.toUpperCase();
-    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5);
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15);
     Widget pass(Color color) => Text(
       words,
       style: style.copyWith(color: color),
       softWrap: false,
       maxLines: 2,
-      overflow: TextOverflow.visible,
+      overflow: TextOverflow.clip,
       textScaler: scaler,
     );
     return Semantics(
@@ -30,24 +30,20 @@ class OverprintShout extends StatelessWidget {
       label: text,
       excludeSemantics: true,
       child: ClipRect(
-        child: OverflowBox(
-          alignment: Alignment.topLeft,
-          maxWidth: double.infinity,
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(
-                  left: Sizes.overprintOffset,
-                  top: Sizes.overprintOffset,
-                ),
-                child: Opacity(
-                  opacity: bloodVisible ? 1 : 0,
-                  child: pass(Inks.blood),
-                ),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(
+                left: Sizes.overprintOffset,
+                top: Sizes.overprintOffset,
               ),
-              pass(Inks.toner),
-            ],
-          ),
+              child: Opacity(
+                opacity: bloodVisible ? 1 : 0,
+                child: pass(Inks.blood),
+              ),
+            ),
+            pass(Inks.toner),
+          ],
         ),
       ),
     );

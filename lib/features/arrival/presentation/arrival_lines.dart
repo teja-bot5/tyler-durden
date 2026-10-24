@@ -1,0 +1,18 @@
+import '../../../core/util/format.dart';
+import '../../messages/data/database.dart';
+
+/// "You said this on 13 Oct, in the evening. He kept it 11 days."
+String arrivalContext(Message m, DateTime now) {
+  final kept = Fmt.span(now.difference(m.createdAt));
+  return 'You said this on ${Fmt.dayMonth(m.createdAt)}, '
+      '${Fmt.partOfDay(m.createdAt)}. He kept it $kept.';
+}
+
+/// His one line after it plays. Short, second person, from the data.
+String hisLine(Message m, DateTime now) {
+  final days = now.difference(m.createdAt).inDays;
+  if (days >= 30) return 'A month on. Is it still you?';
+  if (m.deliveryMode == DeliveryMode.random) return "You forgot. I didn't.";
+  if (days < 1) return 'Same day. Still mean it?';
+  return 'You meant it then. Now?';
+}

@@ -10,7 +10,7 @@ abstract final class TylerType {
   /// His line on Arrival only. 88sp+, uppercase.
   static const shout = TextStyle(
     fontFamily: stencilFamily,
-    fontSize: 104,
+    fontSize: 192,
     height: 0.84,
     fontWeight: FontWeight.w900,
     fontVariations: [FontVariation.weight(900)],
