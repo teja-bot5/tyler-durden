@@ -198,7 +198,7 @@ Then `git tag v0.1.0 && git push origin v0.1.0`.
 - [`SPEC.md`](SPEC.md) is the source of truth for behaviour and tech; the
   look is described under **Design** below.
 - `lib/core` holds the theme tokens, the haptics channel, and the signature
-  widgets (burn, his display, the dot-matrix shout). `lib/features` holds one folder per job:
+  widgets (the disc, the brutal block, his shout). `lib/features` holds one folder per job:
   messages, record, write, delivery, voice, arrival, settings.
 - Tests: unit tests for the scheduler, repository, voice pipeline and
   notification text; widget tests for Home, Record, Arrival and Settings; and
@@ -207,32 +207,25 @@ Then `git tag v0.1.0 && git push origin v0.1.0`.
 
 ## Design
 
-The app is a field recorder for your future self. You talk into it; he
-talks back on its display.
+Your world is daylight; his is night.
 
-- **Two hands.** Your words are set in Schibsted Grotesk on bone. His words
-  only ever appear in red Doto dot-matrix, like a recorder's display.
-- **Inks.** Graphite `#0E0F11`, bone `#ECE8DE`, his signal red `#FF4458`,
-  lilac `#C9C1EE`. Nothing else. No gradients, glows or shadows.
-- **Tiles by state.** Your messages stack as rounded tiles: lilac while he
-  holds it, red when it has come back and waits for you, bone once settled.
-  The state is always printed in words too.
-- **The Burn.** A stippled dot circle. It is the play control on Arrival and
-  fills dot by dot as he speaks.
-- **Arrival stays dark.** "HE'S HERE." lights up in red dots over the faint
-  ghost an LED leaves behind.
-
-Mood references (nothing copied): the Braun TG 60 tape recorder (Dieter
-Rams, 1963) for ordered, quiet controls; Teenage Engineering's TP-7 field
-recorder for a dark body with one small dot display; and dot-matrix
-departure boards for how he speaks.
+- **Your screens:** paper ground, ink outlines, flat loud blocks and hard
+  offset shadows with no blur. Every block looks placed by hand.
+- **His voice:** Archivo Expanded Black, always capitals. Your words are
+  Archivo; dates, labels and counters are IBM Plex Mono.
+- **Colour means one thing each:** acid `#DFFF4F` is the primary action and
+  a message that came back for you; periwinkle `#9DB0FF` is a message he is
+  holding; white is settled; red `#FF5A6E` is record and strike. Ink
+  `#0B0B0B` on paper `#F2F1EC` does everything else. No gradients, no glows.
+- **Arrival is night:** black ground, "HE'S HERE." in huge expanded capitals
+  with an acid full stop, and an acid disc that fills like a turning record
+  while he plays.
 
 ## Licences
 
 - **Code:** MIT. See [`LICENSE`](LICENSE).
-- **Fonts:** [Doto](https://github.com/oliverlalan/Doto) and
-  [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) are
-  bundled in the APK under the SIL Open Font License 1.1. See
+- **Fonts:** [Archivo](https://github.com/Omnibus-Type/Archivo) and
+  [IBM Plex Mono](https://github.com/IBM/plex) are bundled in the APK under the SIL Open Font License 1.1. See
   [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt). Both are also listed in the
   app under Settings → About and licences.
 
@@ -245,7 +238,7 @@ quotes, stills or likenesses.
 Issues and pull requests are welcome. Before you open a PR:
 
 1. Read **Design** above. Keep it strict: no greetings, no spinners, no
-   bottom sheets. He is always red dot-matrix, you are always grotesk.
+   bottom sheets, no gradients. He is always expanded capitals.
 2. Run `dart format .`, `flutter analyze` (zero warnings) and `flutter test`.
 3. If you change a screen, run `flutter test --update-goldens test/golden`,
    look at the new PNGs, and commit them with your change. The `Check`

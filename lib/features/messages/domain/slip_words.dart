@@ -15,14 +15,18 @@ String? tapeLine(List<Message> messages) {
   return "I'M KEEPING\n$n OF THESE.";
 }
 
-/// Tile colour by where it stands with him, so the stack reads at a
-/// glance: lilac while he holds it, red when it has come back and waits for
-/// you, bone once it is settled. The state is always printed in words too.
+/// Block colour by where it stands with him, so the stack reads at a
+/// glance: periwinkle while he holds it, acid when it has come back and
+/// waits for you, white once it is settled. The state is printed too.
 Color slipTone(Message m, DateTime now) {
-  if (isHolding(m)) return Inks.held;
-  if (m.deliveredAt != null && m.outcome == null) return Inks.signal;
-  return Inks.bone;
+  if (isHolding(m)) return Inks.blue;
+  if (m.deliveredAt != null && m.outcome == null) return Inks.acid;
+  return Inks.card;
 }
+
+/// When you said it: "Today" or "13 Oct".
+String saidWords(Message m, DateTime now) =>
+    ageWords(m, now) == 'today' ? 'Today' : Fmt.dayMonth(m.createdAt);
 
 /// Age printed as words, so it never relies on tone alone.
 String ageWords(Message m, DateTime now) {

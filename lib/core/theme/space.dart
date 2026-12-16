@@ -15,23 +15,30 @@ abstract final class Space {
   static const margin = 20.0;
 }
 
-/// Tiles are soft, keys a little firmer, his display the firmest.
+/// Corners: cards and keys share one radius; chips are tighter.
 abstract final class Radii {
-  static const slip = 28.0;
-  static const key = 20.0;
+  static const slip = 14.0;
+  static const key = 14.0;
+  static const chip = 8.0;
   static const display = 14.0;
-  static const dialogTop = 28.0;
+  static const dialogTop = 20.0;
   static const his = 0.0;
+}
+
+/// The hard outline and the offset shadow that every block of yours wears.
+abstract final class Brutal {
+  static const border = 2.0;
+  static const shadow = 4.0;
 }
 
 /// Sizes of the fixed parts.
 abstract final class Sizes {
   static const target = 48.0;
   static const recordControl = 96.0;
-  static const talkBar = 76.0;
+  static const talkBar = 62.0;
   static const recordDot = 18.0;
   static const markSmall = 32.0;
-  static const burnPlay = 168.0;
+  static const burnPlay = 150.0;
   static const strike = 3.0;
   static const overprintOffset = 3.0;
   static const tapeAngleDegrees = -4.0;

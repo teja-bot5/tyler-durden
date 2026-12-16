@@ -74,13 +74,13 @@ class _SpliceGateState extends State<SpliceGate>
             onTap: _end,
             behavior: HitTestBehavior.opaque,
             child: ColoredBox(
-              color: inverted ? Inks.bone : Inks.ink,
+              color: inverted ? Inks.acid : Inks.ink,
               child: Center(
                 child: inverted
                     ? const TylerMark(size: Sizes.burnPlay, color: Inks.ink)
                     : Burn(
                         size: Sizes.burnPlay,
-                        color: Inks.bone,
+                        color: Inks.acid,
                         reveal: (grow * 12).floor() / 12,
                       ),
               ),
