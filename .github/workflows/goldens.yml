@@ -34,8 +34,14 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      # On a branch push, fix formatting and commit it below; on a PR, fail.
       - name: Format
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            dart format lib test
+          else
+            dart format --output=none --set-exit-if-changed lib test
+          fi
 
       - name: Re-render goldens
         run: flutter test --update-goldens test/golden
@@ -46,14 +52,14 @@ jobs:
       - name: Test
         run: flutter test
 
-      - name: Commit changed screenshots
+      - name: Commit formatting and changed screenshots
         if: github.event_name == 'push'
         run: |
-          if [ -n "$(git status --porcelain test/golden/goldens)" ]; then
+          if [ -n "$(git status --porcelain lib test)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add test/golden/goldens
-            git commit -m "Goldens: re-render changed screens"
+            git add lib test
+            git commit -m "CI: format and re-render changed screens"
             git push
           fi
 

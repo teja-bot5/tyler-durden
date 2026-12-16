@@ -89,7 +89,9 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
               children: [
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: Space.s72),
-                  child: Row(
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: chromeMaxTextScale,
+                    child: Row(
                     children: [
                       IconButton(
                         tooltip: 'Back',
@@ -103,6 +105,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                         style: note,
                       ),
                     ],
+                  ),
                   ),
                 ),
                 Expanded(

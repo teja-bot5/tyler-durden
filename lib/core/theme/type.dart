@@ -60,3 +60,8 @@ abstract final class TylerType {
     color: Inks.toner,
   );
 }
+
+/// Top-bar status and counters grow with the font scale only this far, so a
+/// short label like "Kept for now" never stacks into one word per line.
+/// Body text is never clamped.
+const chromeMaxTextScale = 1.3;
