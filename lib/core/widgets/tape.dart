@@ -72,11 +72,7 @@ class _TapeState extends State<Tape> with SingleTickerProviderStateMixin {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Stencil(
-                    widget.line,
-                    maxLines: 1,
-                    color: Inks.signal,
-                  ),
+                  child: Stencil(widget.line, maxLines: 1, color: Inks.signal),
                 ),
               ),
             ),
