@@ -433,10 +433,7 @@ class _PlayControl extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Space.s12),
-        Text(
-          hint.toUpperCase(),
-          style: TylerType.label.copyWith(color: Inks.nightGrey),
-        ),
+        Text(hint, style: TylerType.note.copyWith(color: Inks.nightGrey)),
       ],
     );
   }
