@@ -33,8 +33,7 @@ class Brut extends StatelessWidget {
         borderRadius: BorderRadius.all(Radius.circular(radius)),
         border: Border.all(color: outline, width: Brutal.border),
         boxShadow: [
-          if (lift > 0)
-            BoxShadow(color: shadow, offset: Offset(lift, lift)),
+          if (lift > 0) BoxShadow(color: shadow, offset: Offset(lift, lift)),
         ],
       ),
       child: padding == null ? child : Padding(padding: padding!, child: child),

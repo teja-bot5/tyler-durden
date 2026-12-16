@@ -29,9 +29,7 @@ class OverprintShout extends StatelessWidget {
             if (ends)
               TextSpan(
                 text: '.',
-                style: TextStyle(
-                  color: bloodVisible ? Inks.acid : Inks.ink,
-                ),
+                style: TextStyle(color: bloodVisible ? Inks.acid : Inks.ink),
               ),
           ],
         ),

@@ -33,10 +33,7 @@ class TalkBar extends StatelessWidget {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Stencil(
-                        'Talk to him',
-                        style: TylerType.display,
-                      ),
+                      child: Stencil('Talk to him', style: TylerType.display),
                     ),
                   ),
                   const SizedBox(width: Space.s8),
