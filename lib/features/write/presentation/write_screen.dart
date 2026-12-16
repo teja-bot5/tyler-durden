@@ -92,20 +92,20 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                   child: MediaQuery.withClampedTextScaling(
                     maxScaleFactor: chromeMaxTextScale,
                     child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: 'Back',
-                        icon: const Icon(Icons.arrow_back),
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
-                      const SizedBox(width: Space.s8),
-                      Expanded(child: Text('Write it down', style: note)),
-                      Text(
-                        '${_controller.text.length} / $maxTextLength',
-                        style: note,
-                      ),
-                    ],
-                  ),
+                      children: [
+                        IconButton(
+                          tooltip: 'Back',
+                          icon: const Icon(Icons.arrow_back),
+                          onPressed: () => Navigator.of(context).maybePop(),
+                        ),
+                        const SizedBox(width: Space.s8),
+                        Expanded(child: Text('Write it down', style: note)),
+                        Text(
+                          '${_controller.text.length} / $maxTextLength',
+                          style: note,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 Expanded(
