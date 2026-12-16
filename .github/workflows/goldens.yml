@@ -1,8 +1,8 @@
 name: Check
 
 # Every push to a branch other than main: analyze, re-render the golden
-# screenshots, run every test, and upload the screenshots so a reviewer can
-# look at them before merging. Pull requests get the same check.
+# screenshots, run every test, and commit any changed screenshots back to the
+# branch so the PR shows them. Pull requests get the same check.
 on:
   push:
     branches-ignore: [main]
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   check:
@@ -45,6 +45,17 @@ jobs:
 
       - name: Test
         run: flutter test
+
+      - name: Commit changed screenshots
+        if: github.event_name == 'push'
+        run: |
+          if [ -n "$(git status --porcelain test/golden/goldens)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add test/golden/goldens
+            git commit -m "Goldens: re-render changed screens"
+            git push
+          fi
 
       - name: Upload screenshots
         if: always()
