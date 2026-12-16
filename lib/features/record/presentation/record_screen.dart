@@ -287,13 +287,9 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
                         ),
                         const SizedBox(width: Space.s8),
                         Expanded(child: Text(status, style: note)),
-                        Semantics(
-                          liveRegion: _stage == RecordStage.recording,
-                          child: Text(
-                            '${Fmt.duration(_elapsed.inMilliseconds)} / '
-                            '${Fmt.duration(maxRecording.inMilliseconds)}',
-                            style: note,
-                          ),
+                        Text(
+                          'Max ${Fmt.duration(maxRecording.inMilliseconds)}',
+                          style: note.copyWith(color: Inks.dim),
                         ),
                       ],
                     ),
@@ -324,6 +320,13 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_stage != RecordStage.when && _stage != RecordStage.micOff) ...[
+          _Counter(
+            elapsed: _elapsed,
+            live: _stage == RecordStage.recording,
+          ),
+          const SizedBox(height: Space.s32),
+        ],
         if (_stage != RecordStage.when) Waveform(levels: _levels),
         const SizedBox(height: Space.s24),
         if (_stage == RecordStage.ready && _note == null)
@@ -433,6 +436,38 @@ class _RecordControl extends StatelessWidget {
               color: Inks.signal,
               shape: recording ? BoxShape.rectangle : BoxShape.circle,
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The recorder's counter: elapsed time in his dot-matrix, red while the
+/// tape runs, bone when it stops.
+class _Counter extends StatelessWidget {
+  const _Counter({required this.elapsed, required this.live});
+
+  final Duration elapsed;
+  final bool live;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = Fmt.duration(elapsed.inMilliseconds);
+    final max = Fmt.duration(maxRecording.inMilliseconds);
+    return Semantics(
+      liveRegion: live,
+      label: '$now of $max',
+      excludeSemantics: true,
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: chromeMaxTextScale,
+        child: Text(
+          now,
+          textAlign: TextAlign.center,
+          style: TylerType.shout.copyWith(
+            fontSize: 88,
+            letterSpacing: -4,
+            color: live ? Inks.signal : Inks.bone,
           ),
         ),
       ),

@@ -121,9 +121,13 @@ class _Stack extends ConsumerWidget {
     final landing = ref.watch(landingProvider);
     final landed = ref.read(landingProvider.notifier);
     final tape = this.tape;
-    final tapeRoom = MediaQuery.textScalerOf(context)
-        .clamp(maxScaleFactor: tapeMaxTextScale)
-        .scale(Space.s72);
+    // Display top, its padding, two rows of his dot-matrix.
+    final tapeRoom =
+        Space.s8 +
+        Space.s32 +
+        MediaQuery.textScalerOf(context)
+            .clamp(maxScaleFactor: tapeMaxTextScale)
+            .scale(TylerType.displayLarge.fontSize! * 2);
     return Stack(
       children: [
         ListView.builder(
