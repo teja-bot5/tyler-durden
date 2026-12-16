@@ -1,0 +1,54 @@
+name: Check
+
+# Every push to a branch other than main: analyze, re-render the golden
+# screenshots, run every test, and upload the screenshots so a reviewer can
+# look at them before merging. Pull requests get the same check.
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Same pin as release.yml so goldens render exactly as committed.
+          flutter-version: "3.47.8"
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Generate drift code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Re-render goldens
+        run: flutter test --update-goldens test/golden
+
+      - name: Show changed screens
+        run: git status --short test/golden/goldens
+
+      - name: Test
+        run: flutter test
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: goldens
+          path: test/golden/goldens/*.png

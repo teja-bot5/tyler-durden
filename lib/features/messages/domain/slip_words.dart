@@ -28,8 +28,9 @@ Color slipTone(Message m, DateTime now) {
 String ageWords(Message m, DateTime now) {
   final days = now.difference(m.createdAt).inDays;
   if (days < 1) return 'today';
-  if (days == 1) return '1 day old';
-  return '$days days old';
+  // Non-breaking spaces: "19 days old" never wraps into "19 days / old".
+  if (days == 1) return '1\u00A0day\u00A0old';
+  return '$days\u00A0days\u00A0old';
 }
 
 /// "Voice · 0:42" or "Written".
