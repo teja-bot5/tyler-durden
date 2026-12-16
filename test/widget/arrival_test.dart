@@ -67,7 +67,7 @@ void main() {
     tester,
   ) async {
     await open(tester, textOnly);
-    expect(find.textContaining('You are not your job.'), findsOneWidget);
+    expect(find.textContaining('Leave at six on Friday.'), findsOneWidget);
     expect(find.text('Still true'), findsOneWidget);
     expect(find.bySemanticsLabel('Play his message'), findsNothing);
   });

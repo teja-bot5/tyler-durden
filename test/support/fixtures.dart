@@ -68,7 +68,7 @@ final textOnly = msg(
   'textonly',
   kind: MessageKind.text,
   age: const Duration(days: 9, hours: 2),
-  body: 'You are not your job. Leave at six on Friday and go see the sea.',
+  body: 'Leave at six on Friday. Go see the sea. The work will wait.',
   voice: VoiceStatus.offline,
   mode: DeliveryMode.random,
   deliverAt: fixedNow,

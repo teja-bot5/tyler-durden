@@ -69,7 +69,7 @@ class Slip extends StatelessWidget {
                   children: [
                     Text(kindWords(m), style: TylerType.note),
                     Text(
-                      '${Fmt.dayMonth(m.createdAt)} · ${ageWords(m, now)}',
+                      '${Fmt.dayMonth(m.createdAt)}\u00A0· ${ageWords(m, now)}',
                       style: TylerType.note,
                     ),
                   ],

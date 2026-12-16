@@ -114,7 +114,7 @@ class _Body extends ConsumerWidget {
               children: [
                 Text(
                   '${kindWords(m)} · ${Fmt.dayMonth(m.createdAt)} '
-                  '${Fmt.clock(m.createdAt)} · ${ageWords(m, now)}',
+                  '${Fmt.clock(m.createdAt)}\u00A0· ${ageWords(m, now)}',
                   style: TylerType.note,
                 ),
                 const SizedBox(height: Space.s4),

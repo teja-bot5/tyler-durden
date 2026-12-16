@@ -157,23 +157,9 @@ class LeaveChoice extends StatelessWidget {
           style: TylerType.title.copyWith(color: Inks.stock),
         ),
         const SizedBox(height: Space.s16),
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton(
-                onPressed: onKeep,
-                child: const Text('Keep it'),
-              ),
-            ),
-            const SizedBox(width: Space.s12),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: onThrow,
-                child: const Text('Throw it away'),
-              ),
-            ),
-          ],
-        ),
+        FilledButton(onPressed: onKeep, child: const Text('Keep it')),
+        const SizedBox(height: Space.s12),
+        OutlinedButton(onPressed: onThrow, child: const Text('Throw it away')),
       ],
     );
   }
