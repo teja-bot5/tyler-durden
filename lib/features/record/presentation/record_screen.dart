@@ -320,12 +320,14 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_stage != RecordStage.when && _stage != RecordStage.micOff) ...[
+        if (_stage != RecordStage.when &&
+            _stage != RecordStage.micOff &&
+            _stage != RecordStage.leaving) ...[
           _Counter(
             elapsed: _elapsed,
             live: _stage == RecordStage.recording,
           ),
-          const SizedBox(height: Space.s32),
+          const SizedBox(height: Space.s24),
         ],
         if (_stage != RecordStage.when) Waveform(levels: _levels),
         const SizedBox(height: Space.s24),
@@ -477,7 +479,7 @@ class _Counter extends StatelessWidget {
           now,
           textAlign: TextAlign.center,
           style: TylerType.shout.copyWith(
-            fontSize: 84,
+            fontSize: 72,
             letterSpacing: -3,
             color: live ? Inks.rec : Inks.ink,
           ),
