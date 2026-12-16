@@ -8,11 +8,11 @@ import '../data/database.dart';
 bool isHolding(Message m) =>
     m.deliveryMode != DeliveryMode.keep && m.deliveredAt == null;
 
-/// The tape's line, or null when there is nothing true to say.
+/// His display's line, two rows, or null when there is nothing true to say.
 String? tapeLine(List<Message> messages) {
   final n = messages.where(isHolding).length;
   if (n == 0) return null;
-  return "I'M KEEPING $n OF THESE.";
+  return "I'M KEEPING\n$n OF THESE.";
 }
 
 /// Tile colour by where it stands with him, so the stack reads at a
