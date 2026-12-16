@@ -2,42 +2,47 @@ import 'package:flutter/painting.dart';
 
 import 'inks.dart';
 
-/// Type roles. You are always Schibsted Grotesk; he is always Doto, the
-/// dot-matrix of a recorder's display talking back.
+/// Type roles. He shouts in Archivo Expanded Black, always uppercase. You
+/// write in Archivo. Labels, dates and counters are IBM Plex Mono.
 abstract final class TylerType {
-  static const hisFamily = 'Doto';
-  static const yoursFamily = 'SchibstedGrotesk';
+  static const hisFamily = 'ArchivoExpanded';
+  static const yoursFamily = 'Archivo';
+  static const monoFamily = 'PlexMono';
 
-  /// His line on Arrival only. Uppercase, crops off the right edge.
+  /// His line on Arrival only.
   static const shout = TextStyle(
     fontFamily: hisFamily,
-    fontSize: 104,
-    height: 0.92,
+    fontSize: 76,
+    height: 0.88,
     fontWeight: FontWeight.w900,
-    letterSpacing: -6,
-    color: Inks.signal,
+    letterSpacing: -2,
+    color: Inks.paper,
   );
 
-  /// His display strip, his short lines, key labels, counters.
+  /// His short lines, key labels, the wordmark.
   static const display = TextStyle(
     fontFamily: hisFamily,
-    fontSize: 30,
-    height: 1.0,
+    fontSize: 24,
+    height: 0.98,
     fontWeight: FontWeight.w900,
-    letterSpacing: -1,
+    letterSpacing: -0.4,
     color: Inks.ink,
   );
 
   /// Larger display for his lines that stand alone.
-  static final displayLarge = display.copyWith(fontSize: 44, letterSpacing: -2);
+  static final displayLarge = display.copyWith(
+    fontSize: 40,
+    height: 0.92,
+    letterSpacing: -1,
+  );
 
   /// Your message's first line in detail views.
   static const title = TextStyle(
     fontFamily: yoursFamily,
-    fontSize: 24,
-    height: 1.15,
+    fontSize: 25,
+    height: 1.12,
     fontWeight: FontWeight.w800,
-    letterSpacing: -0.4,
+    letterSpacing: -0.6,
     color: Inks.ink,
   );
 
@@ -45,26 +50,35 @@ abstract final class TylerType {
   static const body = TextStyle(
     fontFamily: yoursFamily,
     fontSize: 16,
-    height: 1.4,
+    height: 1.35,
     fontWeight: FontWeight.w500,
     color: Inks.ink,
   );
 
   /// Your words shown large on Arrival when he has no voice for them.
   static final bodyLarge = body.copyWith(
-    fontSize: 28,
-    height: 1.15,
+    fontSize: 24,
+    height: 1.18,
     fontWeight: FontWeight.w800,
-    letterSpacing: -0.6,
+    letterSpacing: -0.5,
   );
 
-  /// Dates, durations, status. Sentence case.
+  /// Dates, durations, status, hints.
   static const note = TextStyle(
-    fontFamily: yoursFamily,
-    fontSize: 13,
-    height: 1.35,
+    fontFamily: monoFamily,
+    fontSize: 12,
+    height: 1.4,
     fontWeight: FontWeight.w500,
-    letterSpacing: 0.1,
+    color: Inks.ink,
+  );
+
+  /// Small uppercase tags: write the words in capitals.
+  static const label = TextStyle(
+    fontFamily: monoFamily,
+    fontSize: 10.5,
+    height: 1.2,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.6,
     color: Inks.ink,
   );
 }

@@ -166,7 +166,7 @@ lib/
     arrival/presentation
     settings/{data,presentation}
 android/app/src/main/kotlin/…  → haptics channel
-assets/fonts/                  → Doto, SchibstedGrotesk, OFL.txt
+assets/fonts/                  → Archivo, ArchivoExpanded, IBMPlexMono, OFL.txt
 assets/private/.gitkeep
 test/                          → unit + widget tests
 test/golden/                   → 360x800 screenshots of every screen and state

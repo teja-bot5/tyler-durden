@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
 
-/// A quiet underlined text action: ink on a tile, bone on graphite.
+/// A quiet underlined text action: ink on paper, paper on night.
 class PaperTextButton extends StatelessWidget {
   const PaperTextButton({
     super.key,

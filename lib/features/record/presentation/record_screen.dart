@@ -253,7 +253,7 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final note = TylerType.note.copyWith(color: Inks.bone);
+    final note = TylerType.note.copyWith(color: Inks.ink);
     final status = switch (_stage) {
       RecordStage.ready => 'Ready',
       RecordStage.recording => 'Recording',
@@ -289,7 +289,7 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
                         Expanded(child: Text(status, style: note)),
                         Text(
                           'Max ${Fmt.duration(maxRecording.inMilliseconds)}',
-                          style: note.copyWith(color: Inks.dim),
+                          style: note.copyWith(color: Inks.grey),
                         ),
                       ],
                     ),
@@ -315,7 +315,7 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
   }
 
   Widget _middle(TextStyle note) {
-    final body = TylerType.body.copyWith(color: Inks.bone);
+    final body = TylerType.body.copyWith(color: Inks.ink);
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -405,7 +405,8 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
   }
 }
 
-/// ≥ 88dp. A blood dot to start, a blood square to stop: shape, not colour.
+/// ≥ 88dp. A red key with an ink dot to start, an ink square to stop:
+/// shape, not colour.
 class _RecordControl extends StatelessWidget {
   const _RecordControl({required this.recording, required this.onTap});
 
@@ -423,18 +424,29 @@ class _RecordControl extends StatelessWidget {
         child: Container(
           width: Sizes.recordControl,
           height: Sizes.recordControl,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: Inks.bone,
-            border: Border.all(color: Inks.bone, width: Sizes.strike),
+            color: Inks.rec,
+            border: Border.fromBorderSide(
+              BorderSide(color: Inks.ink, width: Brutal.border + 0.5),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Inks.ink,
+                offset: Offset(Brutal.shadow, Brutal.shadow),
+              ),
+            ],
           ),
           alignment: Alignment.center,
           child: Container(
-            width: recording ? Space.s32 : Space.s48,
-            height: recording ? Space.s32 : Space.s48,
+            width: recording ? Space.s32 - Space.s4 : Space.s24,
+            height: recording ? Space.s32 - Space.s4 : Space.s24,
             decoration: BoxDecoration(
-              color: Inks.signal,
+              color: Inks.ink,
               shape: recording ? BoxShape.rectangle : BoxShape.circle,
+              borderRadius: recording
+                  ? const BorderRadius.all(Radius.circular(Space.s4))
+                  : null,
             ),
           ),
         ),
@@ -443,8 +455,8 @@ class _RecordControl extends StatelessWidget {
   }
 }
 
-/// The recorder's counter: elapsed time in his dot-matrix, red while the
-/// tape runs, bone when it stops.
+/// The recorder's counter: elapsed time in huge expanded figures, red
+/// while the tape runs, ink when it stops.
 class _Counter extends StatelessWidget {
   const _Counter({required this.elapsed, required this.live});
 
@@ -465,9 +477,9 @@ class _Counter extends StatelessWidget {
           now,
           textAlign: TextAlign.center,
           style: TylerType.shout.copyWith(
-            fontSize: 88,
-            letterSpacing: -4,
-            color: live ? Inks.signal : Inks.bone,
+            fontSize: 84,
+            letterSpacing: -3,
+            color: live ? Inks.rec : Inks.ink,
           ),
         ),
       ),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/brut.dart';
 import '../../delivery/domain/scheduler.dart';
 import '../domain/message_actions.dart';
 
@@ -65,29 +66,42 @@ class _WhenStepState extends ConsumerState<WhenStep> {
 
   @override
   Widget build(BuildContext context) {
-    final onDark = TylerType.body.copyWith(color: Inks.bone);
-    final note = TylerType.note.copyWith(color: Inks.bone);
+    final strong = TylerType.body.copyWith(fontWeight: FontWeight.w600);
+    final note = TylerType.note.copyWith(color: Inks.grey);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           'When does he bring it back?',
-          style: TylerType.title.copyWith(color: Inks.bone),
+          style: TylerType.display.copyWith(fontSize: 26, height: 1.0),
         ),
-        const SizedBox(height: Space.s16),
+        const SizedBox(height: Space.s24),
         if (!_deciding)
           FilledButton(
             onPressed: _busy ? null : () => setState(() => _deciding = true),
             child: const Text('Let him decide'),
           )
         else ...[
-          Text(
-            'Somewhere in the next ${_labels[_window]}. Never at night. '
-            "You won't know when.",
-            style: onDark,
-          ),
-          Slider(
+          Brut(
+            color: Inks.acid,
+            padding: const EdgeInsets.fromLTRB(
+              Space.s16,
+              Space.s12 + 2,
+              Space.s16,
+              Space.s12,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('LET HIM DECIDE', style: TylerType.label),
+                const SizedBox(height: Space.s8),
+                Text(
+                  'Somewhere in the next ${_labels[_window]}. Never at night. '
+                  "You won't know when.",
+                  style: strong,
+                ),
+                Slider(
             value: _window.toDouble(),
             max: (decideWindows.length - 1).toDouble(),
             divisions: decideWindows.length - 1,
@@ -99,15 +113,22 @@ class _WhenStepState extends ConsumerState<WhenStep> {
               setState(() => _window = v.round());
             },
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (final l in [_labels.first, _labels.last])
-                Text(l, style: note),
-            ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (final l in [_labels.first, _labels.last])
+                      Text(l.toUpperCase(), style: TylerType.label),
+                  ],
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: Space.s12),
+          const SizedBox(height: Space.s16),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Inks.ink,
+              foregroundColor: Inks.acid,
+            ),
             onPressed: _busy
                 ? null
                 : () => _choose(LetHimDecide(decideWindows[_window])),
@@ -154,7 +175,7 @@ class LeaveChoice extends StatelessWidget {
       children: [
         Text(
           'Leaving. What about this one?',
-          style: TylerType.title.copyWith(color: Inks.bone),
+          style: TylerType.display.copyWith(fontSize: 22, height: 1.0),
         ),
         const SizedBox(height: Space.s16),
         FilledButton(onPressed: onKeep, child: const Text('Keep it')),

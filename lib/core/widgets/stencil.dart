@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
 
-/// His words: stencil, uppercase, always.
+/// His words: Archivo Expanded Black, uppercase, always.
 class Stencil extends StatelessWidget {
   const Stencil(
     this.text, {

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/audio/player.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/brut.dart';
 import '../../../core/widgets/burn.dart';
 import '../../../core/widgets/overprint.dart';
 import '../../../core/widgets/paper_text_button.dart';
@@ -65,16 +66,16 @@ class _Gone extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Stencil("It's gone.", color: Inks.signal),
+          const Stencil("It's gone.", color: Inks.acid),
           const SizedBox(height: Space.s16),
           Text(
             'You threw this one away.',
-            style: TylerType.body.copyWith(color: Inks.bone),
+            style: TylerType.body.copyWith(color: Inks.nightGrey),
           ),
           const Spacer(),
           PaperTextButton(
             label: 'Back',
-            color: Inks.bone,
+            color: Inks.paper,
             onPressed: () => context.go('/'),
           ),
         ],
@@ -248,7 +249,7 @@ class _ArrivalState extends ConsumerState<_Arrival>
                           child: Stencil(
                             hisLine(m, now),
                             style: TylerType.displayLarge,
-                            color: Inks.signal,
+                            color: Inks.paper,
                           ),
                         ),
                       Padding(
@@ -260,7 +261,7 @@ class _ArrivalState extends ConsumerState<_Arrival>
                         ),
                         child: Text(
                           arrivalContext(m, now),
-                          style: TylerType.body.copyWith(color: Inks.dim),
+                          style: TylerType.body.copyWith(color: Inks.nightGrey),
                         ),
                       ),
                     ],
@@ -298,7 +299,7 @@ class _ArrivalState extends ConsumerState<_Arrival>
                       if (shout)
                         Center(
                           child: PaperTextButton(
-                            color: Inks.bone,
+                            color: Inks.paper,
                             label: 'Not now',
                             onPressed: () => context.go('/'),
                           ),
@@ -351,7 +352,7 @@ class _ScanCover extends StatelessWidget {
                 left: 0,
                 right: 0,
                 height: Sizes.scanBar,
-                child: const ColoredBox(color: Inks.signal),
+                child: const ColoredBox(color: Inks.acid),
               ),
             ],
           );
@@ -400,16 +401,42 @@ class _PlayControl extends StatelessWidget {
           child: GestureDetector(
             onTap: onTap,
             behavior: HitTestBehavior.opaque,
-            child: Burn(
-              size: Sizes.burnPlay,
-              color: Inks.signal,
-              reveal: started ? progress : 1,
-              hollowRest: started,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Burn(
+                  size: Sizes.burnPlay,
+                  color: Inks.acid,
+                  reveal: started ? progress : 1,
+                  hollowRest: started,
+                ),
+                // The label in the middle, like a record's centre.
+                SizedBox.square(
+                  dimension: Space.s48 + Space.s8,
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      color: Inks.paper,
+                      shape: BoxShape.circle,
+                      border: Border.fromBorderSide(
+                        BorderSide(color: Inks.ink, width: Brutal.border),
+                      ),
+                    ),
+                    child: Icon(
+                      playing ? Icons.pause : Icons.play_arrow,
+                      color: Inks.ink,
+                      size: Space.s32,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
         const SizedBox(height: Space.s12),
-        Text(hint, style: TylerType.note.copyWith(color: Inks.dim)),
+        Text(
+          hint.toUpperCase(),
+          style: TylerType.label.copyWith(color: Inks.nightGrey),
+        ),
       ],
     );
   }
@@ -434,9 +461,12 @@ class _After extends StatelessWidget {
     final line = firstLine(message);
     final full = message.body?.trim();
     final choice = ButtonStyle(
-      foregroundColor: const WidgetStatePropertyAll(Inks.bone),
-      overlayColor: const WidgetStatePropertyAll(Inks.panel),
-      side: const WidgetStatePropertyAll(BorderSide(color: Inks.bone)),
+      foregroundColor: const WidgetStatePropertyAll(Inks.paper),
+      backgroundColor: const WidgetStatePropertyAll(Inks.ink),
+      overlayColor: const WidgetStatePropertyAll(Inks.acid),
+      side: const WidgetStatePropertyAll(
+        BorderSide(color: Inks.paper, width: Brutal.border),
+      ),
       textStyle: const WidgetStatePropertyAll(TylerType.body),
       minimumSize: const WidgetStatePropertyAll(
         Size(Sizes.target, Sizes.target),
@@ -453,19 +483,32 @@ class _After extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (error != null) ...[
-            Text(error!, style: TylerType.note.copyWith(color: Inks.bone)),
+            Text(error!, style: TylerType.note.copyWith(color: Inks.paper)),
             const SizedBox(height: Space.s12),
           ],
           if (textOnly && full != null && full.isNotEmpty)
-            Text(full, style: TylerType.bodyLarge.copyWith(color: Inks.bone))
+            Text(full, style: TylerType.bodyLarge.copyWith(color: Inks.paper))
           else if (line != null)
-            Text(
-              line,
-              style: TylerType.body.copyWith(
-                color: Inks.dim,
-                decoration: TextDecoration.lineThrough,
-                decorationColor: Inks.signal,
-                decorationThickness: Sizes.strike,
+            Brut(
+              color: Inks.paper,
+              outline: Inks.paper,
+              shadow: Inks.acid,
+              padding: const EdgeInsets.all(Space.s16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('YOU SAID', style: TylerType.label),
+                  const SizedBox(height: Space.s8),
+                  Text(
+                    line,
+                    style: TylerType.bodyLarge.copyWith(
+                      fontSize: 20,
+                      decoration: TextDecoration.lineThrough,
+                      decorationColor: Inks.rec,
+                      decorationThickness: Sizes.strike,
+                    ),
+                  ),
+                ],
               ),
             ),
           const SizedBox(height: Space.s24),
@@ -473,7 +516,10 @@ class _After extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  style: choice,
+                  style: choice.copyWith(
+                    backgroundColor: const WidgetStatePropertyAll(Inks.acid),
+                    foregroundColor: const WidgetStatePropertyAll(Inks.ink),
+                  ),
                   onPressed: () => onDecide(Outcome.stillTrue),
                   child: const Text('Still true'),
                 ),

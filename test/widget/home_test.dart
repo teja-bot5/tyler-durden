@@ -26,7 +26,7 @@ void main() {
     );
     expect(find.byType(Tape), findsNothing);
     expect(find.bySemanticsLabel(RegExp('Talk to him')), findsOneWidget);
-    expect(find.text('or write it down'), findsOneWidget);
+    expect(find.bySemanticsLabel('Write it down'), findsOneWidget);
     expect(find.byType(BottomNavigationBar), findsNothing);
     expect(find.byType(NavigationBar), findsNothing);
   });
@@ -63,7 +63,7 @@ void main() {
 
   testWidgets('write link and settings menu route', (tester) async {
     await pumpScreen(tester, Rig());
-    await tester.tap(find.text('or write it down'));
+    await tester.tap(find.bySemanticsLabel('Write it down'));
     await settle(tester, 600);
     expect(location(tester), '/write');
   });

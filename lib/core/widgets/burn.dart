@@ -5,11 +5,11 @@ import 'package:flutter/scheduler.dart';
 
 import '../theme/theme.dart';
 
-/// The Burn: a stippled circle with a solid core and dots scattering out.
+/// The Disc: a solid circle that fills like a pie as he plays.
 ///
-/// [reveal] is how many of the dots are printed, from the core outwards
-/// (0–1). With [hollowRest] the dots not yet printed show as rings, so
-/// progress reads in greyscale by shape alone.
+/// [reveal] is how much of the disc is filled, clockwise from twelve (0–1).
+/// With [hollowRest] the rest shows as an outline, so progress reads in
+/// greyscale by shape alone.
 class Burn extends StatelessWidget {
   const Burn({
     super.key,
@@ -45,8 +45,8 @@ class Burn extends StatelessWidget {
   }
 }
 
-/// A burn that fills dot by dot in stepped frames, for waits we cannot
-/// measure (making his voice). Holds still at half when motion is reduced.
+/// A disc that fills in stepped frames, for waits we cannot measure
+/// (making his voice). Holds still at half when motion is reduced.
 class FillingBurn extends StatefulWidget {
   const FillingBurn({super.key, required this.size, this.color = Inks.ink});
 
@@ -103,49 +103,25 @@ class BurnPainter extends CustomPainter {
   final double reveal;
   final bool hollowRest;
 
-  /// Dots in unit space (-1..1), ordered from the core outwards.
-  static final List<({Offset at, double r})> _dots = _stipple();
-
-  static List<({Offset at, double r})> _stipple() {
-    final random = Random(1999);
-    final dots = <({Offset at, double r})>[];
-    // Dense ring around the core, thinning towards the edge.
-    while (dots.length < 150) {
-      final d = 0.34 + pow(random.nextDouble(), 1.6) * 0.42;
-      final a = random.nextDouble() * 2 * pi;
-      dots.add((at: Offset(cos(a) * d, sin(a) * d), r: 0.045 - d * 0.03));
-    }
-    // Scatter: fewer, finer dots flung out past the circle.
-    while (dots.length < 200) {
-      final d = 0.78 + random.nextDouble() * 0.2;
-      final a = random.nextDouble() * 2 * pi;
-      dots.add((at: Offset(cos(a) * d, sin(a) * d), r: 0.016));
-    }
-    dots.sort((x, y) => x.at.distance.compareTo(y.at.distance));
-    return dots;
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
     final half = size.shortestSide / 2;
     final center = size.center(Offset.zero);
-    final solid = Paint()..color = color;
+    final stroke = max(1.5, half * 0.035);
+    final r = half - stroke / 2;
+    final rect = Rect.fromCircle(center: center, radius: r);
+    final fill = Paint()..color = color;
     final ring = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = max(0.6, half * 0.008);
-
-    canvas.drawCircle(center, half * 0.3, solid);
-    final shown = (_dots.length * reveal.clamp(0, 1)).round();
-    for (var i = 0; i < _dots.length; i++) {
-      final dot = _dots[i];
-      final at = center + dot.at * half;
-      final r = max(0.8, dot.r * half);
-      if (i < shown) {
-        canvas.drawCircle(at, r, solid);
-      } else if (hollowRest) {
-        canvas.drawCircle(at, r, ring);
-      }
+      ..strokeWidth = stroke;
+    final t = reveal.clamp(0.0, 1.0);
+    if (hollowRest || t < 1) canvas.drawCircle(center, r, ring);
+    if (t >= 1) {
+      canvas.drawCircle(center, r, fill);
+    } else if (t > 0) {
+      // A pie that sweeps clockwise from twelve, like a record turning.
+      canvas.drawArc(rect, -pi / 2, 2 * pi * t, true, fill);
     }
   }
 

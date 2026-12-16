@@ -25,7 +25,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final secrets = ref.watch(_secretsProvider).value;
     final settings = ref.read(settingsRepositoryProvider);
-    final note = TylerType.note.copyWith(color: Inks.bone);
+    final note = TylerType.note.copyWith(color: Inks.grey);
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -33,10 +33,7 @@ class SettingsScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
-        title: Text(
-          'Settings',
-          style: TylerType.title.copyWith(color: Inks.bone),
-        ),
+        title: const Text('Settings', style: TylerType.title),
       ),
       body: ListView(
         children: [
@@ -111,8 +108,8 @@ class SettingsScreen extends ConsumerWidget {
               applicationName: 'Tyler Durden',
               applicationLegalese:
                   'Leave yourself something. He brings it back when '
-                  "you've forgotten it.\n\nCode: MIT. Fonts: Doto and "
-                  'Schibsted Grotesk, SIL Open Font License '
+                  "you've forgotten it.\n\nCode: MIT. Fonts: Archivo and "
+                  'IBM Plex Mono, SIL Open Font License '
                   '1.1.\n\nNo accounts, no analytics, no ads.',
             ),
           ),
@@ -217,7 +214,7 @@ class _SecretDialogState extends State<_SecretDialog> {
         FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: Inks.ink,
-            foregroundColor: Inks.bone,
+            foregroundColor: Inks.acid,
           ),
           onPressed: () => Navigator.pop(context, _controller.text),
           child: const Text('Save'),

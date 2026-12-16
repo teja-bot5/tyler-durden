@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/brut.dart';
 import '../../messages/domain/message_actions.dart';
 import '../../messages/presentation/when_step.dart';
 
@@ -13,7 +14,7 @@ const maxTextLength = 1000;
 
 enum WriteStage { writing, when, leaving }
 
-/// What am I saying? Typed in Courier on stock, like a slip being filled in.
+/// What am I saying? Typed large on a white card with an ink outline.
 class WriteScreen extends ConsumerStatefulWidget {
   const WriteScreen({super.key, this.initialText, this.initialStage});
 
@@ -73,7 +74,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final note = TylerType.note.copyWith(color: Inks.bone);
+    final note = TylerType.note.copyWith(color: Inks.ink);
     return PopScope(
       canPop: _leaveNow || (_stage == WriteStage.writing && _text.isEmpty),
       onPopInvokedWithResult: (didPop, _) {
@@ -155,11 +156,7 @@ class _Sheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Inks.bone,
-        borderRadius: BorderRadius.all(Radius.circular(Radii.slip)),
-      ),
+    return Brut(
       child: Padding(
         padding: const EdgeInsets.all(Space.margin),
         child: TextField(
@@ -172,8 +169,9 @@ class _Sheet extends StatelessWidget {
           textAlignVertical: TextAlignVertical.top,
           keyboardType: TextInputType.multiline,
           textCapitalization: TextCapitalization.sentences,
-          style: TylerType.body,
+          style: TylerType.bodyLarge.copyWith(fontWeight: FontWeight.w600),
           cursorColor: Inks.ink,
+          cursorWidth: 3,
           decoration: const InputDecoration(
             hintText: 'Say it here. He keeps it.',
             counterText: '',
