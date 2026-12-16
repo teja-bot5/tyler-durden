@@ -276,7 +276,9 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
               children: [
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: Space.s72),
-                  child: Row(
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: chromeMaxTextScale,
+                    child: Row(
                     children: [
                       IconButton(
                         tooltip: 'Back',
@@ -294,6 +296,7 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
                         ),
                       ),
                     ],
+                  ),
                   ),
                 ),
                 Expanded(child: _middle(note)),

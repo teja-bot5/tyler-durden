@@ -69,7 +69,12 @@ class _TapeState extends State<Tape> with SingleTickerProviderStateMixin {
               ),
               child: MediaQuery.withClampedTextScaling(
                 maxScaleFactor: tapeMaxTextScale,
-                child: Stencil(widget.line, maxLines: 2),
+                // One line always: a long count shrinks to fit rather than
+                // breaking "OF / THESE." across two rows.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Stencil(widget.line, maxLines: 1),
+                ),
               ),
             ),
           ),
