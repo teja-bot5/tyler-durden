@@ -28,8 +28,8 @@ class HomeScreen extends ConsumerWidget {
     final tape = tapeLine(messages);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
-        statusBarColor: Inks.toner.withAlpha(0),
-        systemNavigationBarColor: Inks.toner.withAlpha(0),
+        statusBarColor: Inks.ink.withAlpha(0),
+        systemNavigationBarColor: Inks.ink.withAlpha(0),
       ),
       child: Scaffold(
         body: SafeArea(
@@ -71,7 +71,7 @@ class _TopBar extends StatelessWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: const Stencil('Tyler', color: Inks.stock, maxLines: 1),
+                child: const Stencil('Tyler', color: Inks.bone, maxLines: 1),
               ),
             ),
             PopupMenuButton<String>(
@@ -101,7 +101,7 @@ class _FirstRun extends StatelessWidget {
         child: Text(
           "The first thing you say goes here. He'll hold it until you've "
           'forgotten it.',
-          style: TylerType.body.copyWith(color: Inks.stock),
+          style: TylerType.body.copyWith(color: Inks.bone),
         ),
       ),
     );
@@ -129,7 +129,7 @@ class _Stack extends ConsumerWidget {
         ListView.builder(
           padding: EdgeInsets.fromLTRB(
             Space.margin,
-            tape == null ? Space.s8 : tapeRoom,
+            tape == null ? Space.s8 : tapeRoom + Space.s16,
             Space.margin,
             Space.s24,
           ),
@@ -158,9 +158,9 @@ class _Stack extends ConsumerWidget {
         ),
         if (tape != null)
           Positioned(
-            top: Space.s12,
-            left: Space.s16,
-            right: Space.s16,
+            top: Space.s8,
+            left: Space.margin,
+            right: Space.margin,
             child: Tape(line: tape),
           ),
       ],

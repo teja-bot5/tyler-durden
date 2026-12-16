@@ -15,9 +15,11 @@ abstract final class Space {
   static const margin = 20.0;
 }
 
-/// Your shapes are round, his are square.
+/// Tiles are soft, keys a little firmer, his display the firmest.
 abstract final class Radii {
-  static const slip = 20.0;
+  static const slip = 28.0;
+  static const key = 20.0;
+  static const display = 14.0;
   static const dialogTop = 28.0;
   static const his = 0.0;
 }
@@ -26,12 +28,12 @@ abstract final class Radii {
 abstract final class Sizes {
   static const target = 48.0;
   static const recordControl = 96.0;
-  static const talkBar = 64.0;
-  static const recordDot = 16.0;
+  static const talkBar = 76.0;
+  static const recordDot = 18.0;
   static const markSmall = 32.0;
   static const burnPlay = 168.0;
   static const strike = 3.0;
-  static const overprintOffset = 4.0;
+  static const overprintOffset = 3.0;
   static const tapeAngleDegrees = -4.0;
   static const hairline = 1.0;
   static const waveformHeight = 120.0;
@@ -39,7 +41,7 @@ abstract final class Sizes {
   static const scanBar = 24.0;
 }
 
-/// The only motion values in the app (DESIGN.md §7).
+/// The only motion values in the app.
 abstract final class Motion {
   static const fade = Duration(milliseconds: 150);
   static const splice = Duration(milliseconds: 900);

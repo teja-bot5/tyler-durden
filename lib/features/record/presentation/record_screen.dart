@@ -18,7 +18,7 @@ import 'waveform.dart';
 /// Voice messages stop here (keeps free credits usable).
 const maxRecording = Duration(minutes: 2);
 
-/// The stages of the record route (DESIGN.md §8 Record).
+/// The stages of the record route.
 enum RecordStage { ready, recording, review, when, leaving, micOff }
 
 /// Am I recording, and is it working?
@@ -253,7 +253,7 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final note = TylerType.note.copyWith(color: Inks.stock);
+    final note = TylerType.note.copyWith(color: Inks.bone);
     final status = switch (_stage) {
       RecordStage.ready => 'Ready',
       RecordStage.recording => 'Recording',
@@ -319,7 +319,7 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
   }
 
   Widget _middle(TextStyle note) {
-    final body = TylerType.body.copyWith(color: Inks.stock);
+    final body = TylerType.body.copyWith(color: Inks.bone);
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -422,15 +422,15 @@ class _RecordControl extends StatelessWidget {
           height: Sizes.recordControl,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Inks.stock,
-            border: Border.all(color: Inks.stock, width: Sizes.strike),
+            color: Inks.bone,
+            border: Border.all(color: Inks.bone, width: Sizes.strike),
           ),
           alignment: Alignment.center,
           child: Container(
             width: recording ? Space.s32 : Space.s48,
             height: recording ? Space.s32 : Space.s48,
             decoration: BoxDecoration(
-              color: Inks.blood,
+              color: Inks.signal,
               shape: recording ? BoxShape.rectangle : BoxShape.circle,
             ),
           ),

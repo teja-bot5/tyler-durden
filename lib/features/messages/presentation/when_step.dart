@@ -8,7 +8,7 @@ import '../../../core/theme/theme.dart';
 import '../../delivery/domain/scheduler.dart';
 import '../domain/message_actions.dart';
 
-/// The inline step at the end of every create route (DESIGN.md §5):
+/// The inline step at the end of every create route:
 /// "Let him decide" (primary), "Pick a time", "Just keep it".
 class WhenStep extends ConsumerStatefulWidget {
   const WhenStep({super.key, required this.onChosen});
@@ -65,15 +65,15 @@ class _WhenStepState extends ConsumerState<WhenStep> {
 
   @override
   Widget build(BuildContext context) {
-    final onDark = TylerType.body.copyWith(color: Inks.stock);
-    final note = TylerType.note.copyWith(color: Inks.stock);
+    final onDark = TylerType.body.copyWith(color: Inks.bone);
+    final note = TylerType.note.copyWith(color: Inks.bone);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           'When does he bring it back?',
-          style: TylerType.title.copyWith(color: Inks.stock),
+          style: TylerType.title.copyWith(color: Inks.bone),
         ),
         const SizedBox(height: Space.s16),
         if (!_deciding)
@@ -154,7 +154,7 @@ class LeaveChoice extends StatelessWidget {
       children: [
         Text(
           'Leaving. What about this one?',
-          style: TylerType.title.copyWith(color: Inks.stock),
+          style: TylerType.title.copyWith(color: Inks.bone),
         ),
         const SizedBox(height: Space.s16),
         FilledButton(onPressed: onKeep, child: const Text('Keep it')),

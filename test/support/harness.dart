@@ -39,12 +39,12 @@ Future<void> loadFonts() async {
     await loader.load();
   }
 
-  await load(TylerType.stencilFamily, [
-    'assets/fonts/BigShouldersStencilDisplay.ttf',
-  ]);
-  await load(TylerType.courierFamily, [
-    'assets/fonts/CourierPrime-Regular.ttf',
-    'assets/fonts/CourierPrime-Bold.ttf',
+  await load(TylerType.hisFamily, ['assets/fonts/Doto-Black.ttf']);
+  await load(TylerType.yoursFamily, [
+    'assets/fonts/SchibstedGrotesk-Regular.ttf',
+    'assets/fonts/SchibstedGrotesk-Medium.ttf',
+    'assets/fonts/SchibstedGrotesk-Bold.ttf',
+    'assets/fonts/SchibstedGrotesk-ExtraBold.ttf',
   ]);
   final root =
       Platform.environment['FLUTTER_ROOT'] ??

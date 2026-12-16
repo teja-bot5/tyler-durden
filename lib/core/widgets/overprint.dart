@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
 
-/// The Overprint and the Crop: his Shout printed twice, the second pass in
-/// blood 4dp down-right, running off the right edge mid-letter.
+/// His Shout as a dot-matrix display: signal red dots over the dim ghost an
+/// LED leaves behind, offset down-right, running off the right edge.
 ///
-/// [bloodVisible] lets the Scan land the blood pass one frame late.
+/// [bloodVisible] lets the Scan land the ghost pass one frame late.
 class OverprintShout extends StatelessWidget {
   const OverprintShout(this.text, {super.key, this.bloodVisible = true});
 
@@ -39,10 +39,10 @@ class OverprintShout extends StatelessWidget {
               ),
               child: Opacity(
                 opacity: bloodVisible ? 1 : 0,
-                child: pass(Inks.blood),
+                child: pass(Inks.ghost),
               ),
             ),
-            pass(Inks.toner),
+            pass(Inks.signal),
           ],
         ),
       ),

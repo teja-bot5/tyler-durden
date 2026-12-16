@@ -14,7 +14,7 @@ class Burn extends StatelessWidget {
   const Burn({
     super.key,
     required this.size,
-    this.color = Inks.toner,
+    this.color = Inks.ink,
     this.reveal = 1,
     this.hollowRest = false,
     this.semanticLabel,
@@ -48,7 +48,7 @@ class Burn extends StatelessWidget {
 /// A burn that fills dot by dot in stepped frames, for waits we cannot
 /// measure (making his voice). Holds still at half when motion is reduced.
 class FillingBurn extends StatefulWidget {
-  const FillingBurn({super.key, required this.size, this.color = Inks.toner});
+  const FillingBurn({super.key, required this.size, this.color = Inks.ink});
 
   final double size;
   final Color color;

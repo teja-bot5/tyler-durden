@@ -9,7 +9,7 @@ const portraitBuild = bool.fromEnvironment('TYLER_PORTRAIT');
 /// The app's mark: your private portrait in the personal build, The Burn in
 /// the public one.
 class TylerMark extends StatelessWidget {
-  const TylerMark({super.key, required this.size, this.color = Inks.stock});
+  const TylerMark({super.key, required this.size, this.color = Inks.bone});
 
   final double size;
   final Color color;
