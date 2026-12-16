@@ -18,7 +18,7 @@ import 'waveform.dart';
 /// Voice messages stop here (keeps free credits usable).
 const maxRecording = Duration(minutes: 2);
 
-/// The stages of the record route (DESIGN.md §8 Record).
+/// The stages of the record route.
 enum RecordStage { ready, recording, review, when, leaving, micOff }
 
 /// Am I recording, and is it working?
@@ -253,7 +253,7 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final note = TylerType.note.copyWith(color: Inks.stock);
+    final note = TylerType.note.copyWith(color: Inks.ink);
     final status = switch (_stage) {
       RecordStage.ready => 'Ready',
       RecordStage.recording => 'Recording',
@@ -276,24 +276,23 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
               children: [
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: Space.s72),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: 'Back',
-                        icon: const Icon(Icons.arrow_back),
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
-                      const SizedBox(width: Space.s8),
-                      Expanded(child: Text(status, style: note)),
-                      Semantics(
-                        liveRegion: _stage == RecordStage.recording,
-                        child: Text(
-                          '${Fmt.duration(_elapsed.inMilliseconds)} / '
-                          '${Fmt.duration(maxRecording.inMilliseconds)}',
-                          style: note,
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: chromeMaxTextScale,
+                    child: Row(
+                      children: [
+                        IconButton(
+                          tooltip: 'Back',
+                          icon: const Icon(Icons.arrow_back),
+                          onPressed: () => Navigator.of(context).maybePop(),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: Space.s8),
+                        Expanded(child: Text(status, style: note)),
+                        Text(
+                          'Max ${Fmt.duration(maxRecording.inMilliseconds)}',
+                          style: note.copyWith(color: Inks.grey),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 Expanded(child: _middle(note)),
@@ -316,11 +315,17 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
   }
 
   Widget _middle(TextStyle note) {
-    final body = TylerType.body.copyWith(color: Inks.stock);
+    final body = TylerType.body.copyWith(color: Inks.ink);
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_stage != RecordStage.when &&
+            _stage != RecordStage.micOff &&
+            _stage != RecordStage.leaving) ...[
+          _Counter(elapsed: _elapsed, live: _stage == RecordStage.recording),
+          const SizedBox(height: Space.s24),
+        ],
         if (_stage != RecordStage.when) Waveform(levels: _levels),
         const SizedBox(height: Space.s24),
         if (_stage == RecordStage.ready && _note == null)
@@ -399,7 +404,8 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
   }
 }
 
-/// ≥ 88dp. A blood dot to start, a blood square to stop: shape, not colour.
+/// ≥ 88dp. A red key with an ink dot to start, an ink square to stop:
+/// shape, not colour.
 class _RecordControl extends StatelessWidget {
   const _RecordControl({required this.recording, required this.onTap});
 
@@ -417,19 +423,62 @@ class _RecordControl extends StatelessWidget {
         child: Container(
           width: Sizes.recordControl,
           height: Sizes.recordControl,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: Inks.stock,
-            border: Border.all(color: Inks.stock, width: Sizes.strike),
+            color: Inks.rec,
+            border: Border.fromBorderSide(
+              BorderSide(color: Inks.ink, width: Brutal.border + 0.5),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Inks.ink,
+                offset: Offset(Brutal.shadow, Brutal.shadow),
+              ),
+            ],
           ),
           alignment: Alignment.center,
           child: Container(
-            width: recording ? Space.s32 : Space.s48,
-            height: recording ? Space.s32 : Space.s48,
+            width: recording ? Space.s32 - Space.s4 : Space.s24,
+            height: recording ? Space.s32 - Space.s4 : Space.s24,
             decoration: BoxDecoration(
-              color: Inks.blood,
+              color: Inks.ink,
               shape: recording ? BoxShape.rectangle : BoxShape.circle,
+              borderRadius: recording
+                  ? const BorderRadius.all(Radius.circular(Space.s4))
+                  : null,
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The recorder's counter: elapsed time in huge expanded figures, red
+/// while the tape runs, ink when it stops.
+class _Counter extends StatelessWidget {
+  const _Counter({required this.elapsed, required this.live});
+
+  final Duration elapsed;
+  final bool live;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = Fmt.duration(elapsed.inMilliseconds);
+    final max = Fmt.duration(maxRecording.inMilliseconds);
+    return Semantics(
+      liveRegion: live,
+      label: '$now of $max',
+      excludeSemantics: true,
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: chromeMaxTextScale,
+        child: Text(
+          now,
+          textAlign: TextAlign.center,
+          style: TylerType.shout.copyWith(
+            fontSize: 72,
+            letterSpacing: -3,
+            color: live ? Inks.rec : Inks.ink,
           ),
         ),
       ),

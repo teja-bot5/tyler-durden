@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
 
-/// The Overprint and the Crop: his Shout printed twice, the second pass in
-/// blood 4dp down-right, running off the right edge mid-letter.
+/// His Shout on Arrival: huge expanded capitals on night, the closing full
+/// stop in acid.
 ///
-/// [bloodVisible] lets the Scan land the blood pass one frame late.
+/// [bloodVisible] lets the arrival land the acid stop one beat late.
 class OverprintShout extends StatelessWidget {
   const OverprintShout(this.text, {super.key, this.bloodVisible = true});
 
@@ -14,37 +14,27 @@ class OverprintShout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = TylerType.shout;
     final words = text.toUpperCase();
+    final ends = words.endsWith('.');
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15);
-    Widget pass(Color color) => Text(
-      words,
-      style: style.copyWith(color: color),
-      softWrap: false,
-      maxLines: 2,
-      overflow: TextOverflow.clip,
-      textScaler: scaler,
-    );
     return Semantics(
       header: true,
       label: text,
       excludeSemantics: true,
-      child: ClipRect(
-        child: Stack(
+      child: Text.rich(
+        TextSpan(
+          style: TylerType.shout,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                left: Sizes.overprintOffset,
-                top: Sizes.overprintOffset,
+            TextSpan(text: ends ? words.substring(0, words.length - 1) : words),
+            if (ends)
+              TextSpan(
+                text: '.',
+                style: TextStyle(color: bloodVisible ? Inks.acid : Inks.ink),
               ),
-              child: Opacity(
-                opacity: bloodVisible ? 1 : 0,
-                child: pass(Inks.blood),
-              ),
-            ),
-            pass(Inks.toner),
           ],
         ),
+        textScaler: scaler,
+        maxLines: 3,
       ),
     );
   }

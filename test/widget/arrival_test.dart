@@ -37,7 +37,7 @@ void main() {
       const PlayerState(completed: true, duration: Duration(seconds: 42)),
     );
     await settle(tester, 200);
-    expect(find.text("YOU FORGOT. I DIDN'T."), findsOneWidget);
+    expect(find.text("YOU FORGOT.\nI DIDN'T."), findsOneWidget);
     expect(find.text('Still true'), findsOneWidget);
     expect(find.text('Let it go'), findsOneWidget);
     expect(find.text('Tap to hear it again'), findsOneWidget);
@@ -67,7 +67,7 @@ void main() {
     tester,
   ) async {
     await open(tester, textOnly);
-    expect(find.textContaining('You are not your job.'), findsOneWidget);
+    expect(find.textContaining('Leave at six on Friday.'), findsOneWidget);
     expect(find.text('Still true'), findsOneWidget);
     expect(find.bySemanticsLabel('Play his message'), findsNothing);
   });

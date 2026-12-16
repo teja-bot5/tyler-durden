@@ -31,7 +31,7 @@ class _WaveformPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Inks.stock;
+    final paint = Paint()..color = Inks.ink;
     final mid = size.height / 2;
     final slots = (size.width / (_bar + _gap)).floor();
     final shown = levels.length > slots

@@ -10,10 +10,11 @@ String arrivalContext(Message m, DateTime now) {
 }
 
 /// His one line after it plays. Short, second person, from the data.
+/// Two beats, broken on purpose so the stencil never strands one word.
 String hisLine(Message m, DateTime now) {
   final days = now.difference(m.createdAt).inDays;
-  if (days >= 30) return 'A month on. Is it still you?';
-  if (m.deliveryMode == DeliveryMode.random) return "You forgot. I didn't.";
-  if (days < 1) return 'Same day. Still mean it?';
-  return 'You meant it then. Now?';
+  if (days >= 30) return 'A month on.\nIs it still you?';
+  if (m.deliveryMode == DeliveryMode.random) return "You forgot.\nI didn't.";
+  if (days < 1) return 'Same day.\nStill mean it?';
+  return 'You meant it then.\nNow?';
 }

@@ -8,28 +8,33 @@ import '../data/database.dart';
 bool isHolding(Message m) =>
     m.deliveryMode != DeliveryMode.keep && m.deliveredAt == null;
 
-/// The tape's line, or null when there is nothing true to say.
+/// His display's line, two rows, or null when there is nothing true to say.
 String? tapeLine(List<Message> messages) {
   final n = messages.where(isHolding).length;
   if (n == 0) return null;
-  return "I'M KEEPING $n OF THESE.";
+  return "I'M KEEPING\n$n OF THESE.";
 }
 
-/// Paper tone by real age.
+/// Block colour by where it stands with him, so the stack reads at a
+/// glance: periwinkle while he holds it, acid when it has come back and
+/// waits for you, white once it is settled. The state is printed too.
 Color slipTone(Message m, DateTime now) {
-  final days = now.difference(m.createdAt).inDays;
-  if (days < 1) return Inks.stock;
-  if (days <= 7) return Inks.aged1;
-  if (days <= 30) return Inks.aged2;
-  return Inks.nicotine;
+  if (isHolding(m)) return Inks.blue;
+  if (m.deliveredAt != null && m.outcome == null) return Inks.acid;
+  return Inks.card;
 }
+
+/// When you said it: "Today" or "13 Oct".
+String saidWords(Message m, DateTime now) =>
+    ageWords(m, now) == 'today' ? 'Today' : Fmt.dayMonth(m.createdAt);
 
 /// Age printed as words, so it never relies on tone alone.
 String ageWords(Message m, DateTime now) {
   final days = now.difference(m.createdAt).inDays;
   if (days < 1) return 'today';
-  if (days == 1) return '1 day old';
-  return '$days days old';
+  // Non-breaking spaces: "19 days old" never wraps into "19 days / old".
+  if (days == 1) return '1\u00A0day\u00A0old';
+  return '$days\u00A0days\u00A0old';
 }
 
 /// "Voice · 0:42" or "Written".

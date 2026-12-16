@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/theme.dart';
-import '../../../core/util/format.dart';
+import '../../../core/widgets/brut.dart';
 import '../../../core/widgets/burn.dart';
 import '../../../core/widgets/paper_text_button.dart';
 import '../data/database.dart';
@@ -47,56 +47,48 @@ class Slip extends StatelessWidget {
         onTap: onTap,
         onLongPressStart: (d) => onLongPress(d.globalPosition),
         behavior: HitTestBehavior.opaque,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: slipTone(m, now),
-            borderRadius: const BorderRadius.all(Radius.circular(Radii.slip)),
-            border: Border.all(color: Inks.toner, width: Sizes.hairline),
+        child: Brut(
+          color: slipTone(m, now),
+          padding: EdgeInsets.fromLTRB(
+            Space.s16,
+            Space.s12 + 2,
+            Space.s16,
+            Space.s16 + coveredBelow,
           ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              Space.margin,
-              Space.s16,
-              Space.margin,
-              Space.s16 + coveredBelow,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: Space.s12,
-                  alignment: WrapAlignment.spaceBetween,
-                  children: [
-                    Text(kindWords(m), style: TylerType.note),
-                    Text(
-                      '${Fmt.dayMonth(m.createdAt)} · ${ageWords(m, now)}',
-                      style: TylerType.note,
-                    ),
-                  ],
-                ),
-                if (line != null) ...[
-                  const SizedBox(height: Space.s8),
-                  Text(
-                    line,
-                    style: TylerType.body,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-                const SizedBox(height: Space.s8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${kindWords(m)} — ${saidWords(m, now)}'.toUpperCase(),
+                style: TylerType.label,
+              ),
+              if (line != null) ...[
+                const SizedBox(height: Space.s8 + 2),
                 Text(
-                  deliveryWords(m, now),
-                  style: TylerType.note.copyWith(fontWeight: FontWeight.w700),
-                ),
-                if (showLate) const Text(lateWords, style: TylerType.note),
-                if (voice != null)
-                  _VoiceLine(
-                    words: voice,
-                    status: m.voiceStatus,
-                    onRetry: onRetryVoice,
+                  line,
+                  style: TylerType.body.copyWith(
+                    fontSize: 17,
+                    height: 1.25,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.2,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
-            ),
+              const SizedBox(height: Space.s12),
+              Tag(deliveryWords(m, now)),
+              if (showLate) ...[
+                const SizedBox(height: Space.s8),
+                const Text(lateWords, style: TylerType.note),
+              ],
+              if (voice != null)
+                _VoiceLine(
+                  words: voice,
+                  status: m.voiceStatus,
+                  onRetry: onRetryVoice,
+                ),
+            ],
           ),
         ),
       ),
@@ -119,11 +111,11 @@ class _VoiceLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: Space.s4),
+      padding: const EdgeInsets.only(top: Space.s8),
       child: Row(
         children: [
           if (status == VoiceStatus.pending) ...[
-            const FillingBurn(size: Sizes.slipStatusMark),
+            const FillingBurn(size: Sizes.slipStatusMark - Space.s4),
             const SizedBox(width: Space.s8),
           ],
           Expanded(child: Text(words, style: TylerType.note)),

@@ -1,31 +1,29 @@
 import 'package:flutter/painting.dart';
 
-/// The nine inks from DESIGN.md §3. Nothing else is allowed on screen.
+/// The inks. Your world is daylight paper with ink outlines and loud flat
+/// blocks; his world (Arrival) is night. Each colour carries one meaning.
 abstract final class Inks {
-  /// Base ground; his text on light grounds.
-  static const toner = Color(0xFF0D0C0B);
+  /// Ink: text, outlines, hard shadows. And his night ground on Arrival.
+  static const ink = Color(0xFF0B0B0B);
 
-  /// The one surface step on toner.
-  static const smudge = Color(0xFF1C1A17);
+  /// Paper: the ground of your screens.
+  static const paper = Color(0xFFF2F1EC);
 
-  /// Paper; your slips; the only text colour on dark.
-  static const stock = Color(0xFFE9E1CD);
+  /// Card white: settled messages, inputs, secondary keys.
+  static const card = Color(0xFFFFFFFF);
 
-  /// Slip 1–7 days old.
-  static const aged1 = Color(0xFFDACFB4);
+  /// Acid: the primary action, and a message that came back for you.
+  static const acid = Color(0xFFDFFF4F);
 
-  /// Slip 8–30 days old.
-  static const aged2 = Color(0xFFC9BC98);
+  /// Periwinkle: a message he is holding.
+  static const blue = Color(0xFF9DB0FF);
 
-  /// Slip older than 30 days.
-  static const nicotine = Color(0xFFB8A66F);
+  /// Record red: the record key, the strike, deleting.
+  static const rec = Color(0xFFFF5A6E);
 
-  /// His ground (Arrival) and his tape. Nothing else.
-  static const soap = Color(0xFFEFA0B4);
+  /// Quiet text on paper: dates, hints. 6.1:1 on paper.
+  static const grey = Color(0xFF5E5E5A);
 
-  /// Overprint pass, record dot, strike. Never text on dark.
-  static const blood = Color(0xFF8A141C);
-
-  /// Scan light and focus ring only. Never text.
-  static const tube = Color(0xFFD6EBDD);
+  /// Quiet text on night. 9.4:1 on ink.
+  static const nightGrey = Color(0xFFB4B4AD);
 }

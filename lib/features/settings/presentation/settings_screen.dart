@@ -25,7 +25,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final secrets = ref.watch(_secretsProvider).value;
     final settings = ref.read(settingsRepositoryProvider);
-    final note = TylerType.note.copyWith(color: Inks.stock);
+    final note = TylerType.note.copyWith(color: Inks.grey);
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -33,10 +33,7 @@ class SettingsScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
-        title: Text(
-          'Settings',
-          style: TylerType.title.copyWith(color: Inks.stock),
-        ),
+        title: const Text('Settings', style: TylerType.title),
       ),
       body: ListView(
         children: [
@@ -111,8 +108,8 @@ class SettingsScreen extends ConsumerWidget {
               applicationName: 'Tyler Durden',
               applicationLegalese:
                   'Leave yourself something. He brings it back when '
-                  "you've forgotten it.\n\nCode: MIT. Fonts: Big Shoulders "
-                  'Stencil Display and Courier Prime, SIL Open Font License '
+                  "you've forgotten it.\n\nCode: MIT. Fonts: Archivo and "
+                  'IBM Plex Mono, SIL Open Font License '
                   '1.1.\n\nNo accounts, no analytics, no ads.',
             ),
           ),
@@ -174,7 +171,7 @@ class _SecretDialogState extends State<_SecretDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final action = TextButton.styleFrom(foregroundColor: Inks.toner);
+    final action = TextButton.styleFrom(foregroundColor: Inks.ink);
     return AlertDialog(
       title: Text(widget.title),
       content: Column(
@@ -191,13 +188,13 @@ class _SecretDialogState extends State<_SecretDialog> {
             decoration: InputDecoration(
               hintText: widget.hint,
               border: const UnderlineInputBorder(
-                borderSide: BorderSide(color: Inks.toner),
+                borderSide: BorderSide(color: Inks.ink),
               ),
               focusedBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: Inks.toner, width: 2),
+                borderSide: BorderSide(color: Inks.ink, width: 2),
               ),
               enabledBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: Inks.toner),
+                borderSide: BorderSide(color: Inks.ink),
               ),
             ),
           ),
@@ -216,8 +213,8 @@ class _SecretDialogState extends State<_SecretDialog> {
         ),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: Inks.toner,
-            foregroundColor: Inks.stock,
+            backgroundColor: Inks.ink,
+            foregroundColor: Inks.acid,
           ),
           onPressed: () => Navigator.pop(context, _controller.text),
           child: const Text('Save'),

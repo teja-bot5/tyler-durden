@@ -8,6 +8,7 @@ import '../../../core/audio/player.dart';
 import '../../../core/providers.dart';
 import '../../../core/router/messenger.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/brut.dart';
 import '../../../core/util/format.dart';
 import '../../../core/widgets/burn.dart';
 import '../../../core/widgets/paper_text_button.dart';
@@ -73,10 +74,7 @@ class _Gone extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(Space.margin),
-      child: Text(
-        "It's gone. You threw it away.",
-        style: TylerType.body.copyWith(color: Inks.stock),
-      ),
+      child: Text("It's gone. You threw it away.", style: TylerType.body),
     );
   }
 }
@@ -102,26 +100,21 @@ class _Body extends ConsumerWidget {
         Space.s48,
       ),
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: slipTone(m, now),
-            borderRadius: const BorderRadius.all(Radius.circular(Radii.slip)),
-          ),
+        Brut(
+          color: slipTone(m, now),
           child: Padding(
             padding: const EdgeInsets.all(Space.margin),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${kindWords(m)} · ${Fmt.dayMonth(m.createdAt)} '
-                  '${Fmt.clock(m.createdAt)} · ${ageWords(m, now)}',
-                  style: TylerType.note,
+                  '${kindWords(m)} — ${Fmt.dayMonth(m.createdAt)} '
+                          '${Fmt.clock(m.createdAt)}'
+                      .toUpperCase(),
+                  style: TylerType.label,
                 ),
-                const SizedBox(height: Space.s4),
-                Text(
-                  deliveryWords(m, now),
-                  style: TylerType.note.copyWith(fontWeight: FontWeight.w700),
-                ),
+                const SizedBox(height: Space.s12),
+                Tag(deliveryWords(m, now)),
                 if (late && isHolding(m))
                   const Text(lateWords, style: TylerType.note),
                 if (lines.isNotEmpty) ...[
@@ -231,7 +224,7 @@ class _VoicePlayerState extends ConsumerState<_VoicePlayer> {
     final m = widget.message;
     final both = m.originalAudioPath != null && m.tylerAudioPath != null;
     final s = _player.state;
-    final note = TylerType.note.copyWith(color: Inks.stock);
+    final note = TylerType.note.copyWith(color: Inks.ink);
     final total = s.duration?.inMilliseconds ?? m.durationMs ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -287,23 +280,26 @@ class _Progress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: Space.s4,
-      child: Stack(
-        children: [
-          const Align(
-            child: SizedBox(
-              height: Sizes.hairline,
-              width: double.infinity,
-              child: ColoredBox(color: Inks.stock),
-            ),
+    return Container(
+      height: Space.s12 + Space.s4,
+      decoration: const BoxDecoration(
+        color: Inks.card,
+        borderRadius: BorderRadius.all(Radius.circular(Radii.chip)),
+        border: Border.fromBorderSide(
+          BorderSide(color: Inks.ink, width: Brutal.border),
+        ),
+      ),
+      padding: const EdgeInsets.all(Space.s4 - 1),
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: value.clamp(0.0, 1.0),
+        child: const DecoratedBox(
+          decoration: BoxDecoration(
+            color: Inks.ink,
+            borderRadius: BorderRadius.all(Radius.circular(Space.s4)),
           ),
-          FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: value,
-            child: const ColoredBox(color: Inks.stock),
-          ),
-        ],
+          child: SizedBox.expand(),
+        ),
       ),
     );
   }
