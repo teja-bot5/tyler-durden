@@ -195,21 +195,43 @@ Then `git tag v0.1.0 && git push origin v0.1.0`.
 
 - Flutter, Riverpod, go_router, drift (SQLite), `record`, `just_audio`,
   `flutter_local_notifications`, `flutter_secure_storage`, `http`.
-- [`SPEC.md`](SPEC.md) is the source of truth for behaviour and tech,
-  [`DESIGN.md`](DESIGN.md) for look and feel.
+- [`SPEC.md`](SPEC.md) is the source of truth for behaviour and tech; the
+  look is described under **Design** below.
 - `lib/core` holds the theme tokens, the haptics channel, and the signature
-  widgets (burn, tape, overprint). `lib/features` holds one folder per job:
+  widgets (burn, his display, the dot-matrix shout). `lib/features` holds one folder per job:
   messages, record, write, delivery, voice, arrival, settings.
 - Tests: unit tests for the scheduler, repository, voice pipeline and
   notification text; widget tests for Home, Record, Arrival and Settings; and
   golden screenshots of every screen and state at 360×800dp, plus 200% font
   scale for Home and Arrival.
 
+## Design
+
+The app is a field recorder for your future self. You talk into it; he
+talks back on its display.
+
+- **Two hands.** Your words are set in Schibsted Grotesk on bone. His words
+  only ever appear in red Doto dot-matrix, like a recorder's display.
+- **Inks.** Graphite `#0E0F11`, bone `#ECE8DE`, his signal red `#FF4458`,
+  lilac `#C9C1EE`. Nothing else. No gradients, glows or shadows.
+- **Tiles by state.** Your messages stack as rounded tiles: lilac while he
+  holds it, red when it has come back and waits for you, bone once settled.
+  The state is always printed in words too.
+- **The Burn.** A stippled dot circle. It is the play control on Arrival and
+  fills dot by dot as he speaks.
+- **Arrival stays dark.** "HE'S HERE." lights up in red dots over the faint
+  ghost an LED leaves behind.
+
+Mood references (nothing copied): the Braun TG 60 tape recorder (Dieter
+Rams, 1963) for ordered, quiet controls; Teenage Engineering's TP-7 field
+recorder for a dark body with one small dot display; and dot-matrix
+departure boards for how he speaks.
+
 ## Licences
 
 - **Code:** MIT. See [`LICENSE`](LICENSE).
-- **Fonts:** [Big Shoulders Stencil Display](https://github.com/xotypeco/big_shoulders)
-  and [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime) are
+- **Fonts:** [Doto](https://github.com/oliverlalan/Doto) and
+  [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) are
   bundled in the APK under the SIL Open Font License 1.1. See
   [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt). Both are also listed in the
   app under Settings → About and licences.
@@ -222,12 +244,11 @@ quotes, stills or likenesses.
 
 Issues and pull requests are welcome. Before you open a PR:
 
-1. Read `DESIGN.md`. The rules are strict on purpose: no greetings, no
-   counts, no spinners, no bottom sheets, three animations total.
-   "You are always Courier, he is always stencil."
+1. Read **Design** above. Keep it strict: no greetings, no spinners, no
+   bottom sheets. He is always red dot-matrix, you are always grotesk.
 2. Run `dart format .`, `flutter analyze` (zero warnings) and `flutter test`.
 3. If you change a screen, run `flutter test --update-goldens test/golden`,
-   look at the new PNGs, check them against DESIGN.md §9, and commit them
-   with your change.
+   look at the new PNGs, and commit them with your change. The `Check`
+   workflow does this on every branch push and commits the screenshots.
 4. New packages, network calls or data-model changes need an issue first.
    The app talks to ElevenLabs and nothing else.

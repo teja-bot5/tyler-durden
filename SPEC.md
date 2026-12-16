@@ -1,8 +1,8 @@
 # Spec: Tyler Durden
 
-Companion files: `DESIGN.md` (identity, interaction rules, screen jobs). This file covers what the app
+Companion: the **Design** section of `README.md` (look and feel). This file covers what the app
 does and how it is built. If the two ever disagree on behaviour, this file wins; on look and feel,
-`DESIGN.md` wins.
+the README's Design section wins.
 
 ## Assumptions (correct these before building)
 
@@ -153,7 +153,7 @@ lib/
   main.dart
   app.dart                     → MaterialApp.router, theme, router
   core/
-    theme/                     → tokens (inks, type, spacing, radii) from DESIGN.md §3
+    theme/                     → tokens (inks, type, spacing, radii) from README → Design
     router/                    → go_router config, /, /record, /write, /message/:id, /arrival/:id, /settings
     haptics/                   → MethodChannel wrapper
     widgets/                   → burn, tape, slip, overprint, stencil text
@@ -166,12 +166,12 @@ lib/
     arrival/presentation
     settings/{data,presentation}
 android/app/src/main/kotlin/…  → haptics channel
-assets/fonts/                  → BigShouldersStencilDisplay, CourierPrime, OFL.txt
+assets/fonts/                  → Doto, SchibstedGrotesk, OFL.txt
 assets/private/.gitkeep
 test/                          → unit + widget tests
 test/golden/                   → 360x800 screenshots of every screen and state
 .github/workflows/release.yml
-DESIGN.md  SPEC.md  README.md  LICENSE
+SPEC.md  README.md  LICENSE
 ```
 
 ## Code Style
@@ -190,7 +190,7 @@ class Slip extends StatelessWidget {
   const Slip({super.key, required this.message, required this.onTap});
   final Message message;
   final VoidCallback onTap;
-  // tone from message age, words in Courier, state in words (DESIGN.md §8 Home)
+  // tile colour from state, your words in grotesk, state in words
 }
 ```
 
@@ -199,7 +199,7 @@ class Slip extends StatelessWidget {
 - **Unit:** scheduler (bounds, quiet hours), message repository (drift in-memory), voice pipeline
   with a fake HTTP client (success, 401, 402, timeout, offline), notification body builder.
 - **Widget:** Home empty/populated, Record states, Arrival before/playing/after, Settings.
-- **Golden:** every screen and state from DESIGN.md §8 at 360×800dp, plus 200% font scale for Home
+- **Golden:** every screen and state at 360×800dp, plus 200% font scale for Home
   and Arrival.
 - **Manual on device (each slice):** described in the slice's checkpoint.
 
@@ -218,10 +218,10 @@ Keystore and `key.properties` are git-ignored. The README tells users how to ins
 
 ## Boundaries
 
-- **Always:** follow DESIGN.md; run format, analyze and tests before each commit; keep the API key in
+- **Always:** follow the README's Design section; run format, analyze and tests before each commit; keep the API key in
   secure storage; handle loading, empty, error and data on every screen; check `mounted` after awaits.
 - **Ask first:** adding a package outside the Tech Stack table; changing the data model after slice 1;
-  changing CI; any change to DESIGN.md rules.
+  changing CI; any change to the Design rules.
 - **Never:** commit secrets, keystores or the portrait; put the API key in code or logs; add accounts,
   analytics, ads or network calls other than the two ElevenLabs endpoints; ship a button that does
   nothing; use film quotes or the actor's likeness in the public build.
@@ -236,13 +236,13 @@ Keystore and `key.properties` are git-ignored. The README tells users how to ins
 4. With no key or no internet, saving still works and playback uses the pitched-down original.
 5. A scheduled message still fires after the phone reboots.
 6. Delete shows Undo for 5 seconds and restoring brings back the schedule.
-7. Every item on DESIGN.md §9's kill list passes, checked against goldens at 360×800.
+7. No greetings, spinners, custom sheets or stray motion, checked against goldens at 360×800.
 8. Pushing tag `v0.1.0` produces a signed APK on GitHub Releases that installs and runs.
 9. `flutter analyze` clean, `flutter test` green.
 
 ## Open Questions
 
 - GitHub username for the app ID and repo URL.
-- Tyler's lines beyond those in DESIGN.md (to be written during the build).
+- Tyler's lines beyond the ones already in the app (to be written during the build).
 - Whether to keep the name "Tyler Durden" for the public repo (studio-owned character name) or use a
   different public name with the same app.

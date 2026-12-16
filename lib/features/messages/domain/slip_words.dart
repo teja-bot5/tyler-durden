@@ -15,13 +15,13 @@ String? tapeLine(List<Message> messages) {
   return "I'M KEEPING $n OF THESE.";
 }
 
-/// Paper tone by real age.
+/// Tile colour by where it stands with him, so the stack reads at a
+/// glance: lilac while he holds it, red when it has come back and waits for
+/// you, bone once it is settled. The state is always printed in words too.
 Color slipTone(Message m, DateTime now) {
-  final days = now.difference(m.createdAt).inDays;
-  if (days < 1) return Inks.stock;
-  if (days <= 7) return Inks.aged1;
-  if (days <= 30) return Inks.aged2;
-  return Inks.nicotine;
+  if (isHolding(m)) return Inks.held;
+  if (m.deliveredAt != null && m.outcome == null) return Inks.signal;
+  return Inks.bone;
 }
 
 /// Age printed as words, so it never relies on tone alone.

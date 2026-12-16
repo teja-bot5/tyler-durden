@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-/// The haptics table from DESIGN.md §9, through Android's
+/// The haptics table through Android's
 /// `HapticFeedbackConstants` with Flutter fallbacks.
 class Haptics {
   const Haptics([this._channel = const MethodChannel('tyler/haptics')]);

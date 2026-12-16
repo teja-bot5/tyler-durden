@@ -2,62 +2,70 @@ import 'package:flutter/painting.dart';
 
 import 'inks.dart';
 
-/// Type roles from DESIGN.md §3. You are always Courier, he is always stencil.
+/// Type roles. You are always Schibsted Grotesk; he is always Doto, the
+/// dot-matrix of a recorder's display talking back.
 abstract final class TylerType {
-  static const stencilFamily = 'BigShouldersStencilDisplay';
-  static const courierFamily = 'CourierPrime';
+  static const hisFamily = 'Doto';
+  static const yoursFamily = 'SchibstedGrotesk';
 
-  /// His line on Arrival only. 88sp+, uppercase.
+  /// His line on Arrival only. Uppercase, crops off the right edge.
   static const shout = TextStyle(
-    fontFamily: stencilFamily,
-    fontSize: 192,
-    height: 0.84,
+    fontFamily: hisFamily,
+    fontSize: 104,
+    height: 0.92,
     fontWeight: FontWeight.w900,
-    fontVariations: [FontVariation.weight(900)],
-    color: Inks.toner,
+    letterSpacing: -6,
+    color: Inks.signal,
   );
 
-  /// His tape, his short lines, the Talk bar label.
+  /// His display strip, his short lines, key labels, counters.
   static const display = TextStyle(
-    fontFamily: stencilFamily,
-    fontSize: 32,
-    height: 0.9,
-    fontWeight: FontWeight.w800,
-    fontVariations: [FontVariation.weight(800)],
-    color: Inks.toner,
+    fontFamily: hisFamily,
+    fontSize: 30,
+    height: 1.0,
+    fontWeight: FontWeight.w900,
+    letterSpacing: -1,
+    color: Inks.ink,
   );
 
   /// Larger display for his lines that stand alone.
-  static final displayLarge = display.copyWith(fontSize: 48);
+  static final displayLarge = display.copyWith(fontSize: 44, letterSpacing: -2);
 
   /// Your message's first line in detail views.
   static const title = TextStyle(
-    fontFamily: courierFamily,
-    fontSize: 20,
-    height: 1.25,
-    fontWeight: FontWeight.w700,
-    color: Inks.toner,
+    fontFamily: yoursFamily,
+    fontSize: 24,
+    height: 1.15,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.4,
+    color: Inks.ink,
   );
 
   /// Your words everywhere.
   static const body = TextStyle(
-    fontFamily: courierFamily,
+    fontFamily: yoursFamily,
     fontSize: 16,
-    height: 1.45,
-    fontWeight: FontWeight.w400,
-    color: Inks.toner,
+    height: 1.4,
+    fontWeight: FontWeight.w500,
+    color: Inks.ink,
   );
 
   /// Your words shown large on Arrival when he has no voice for them.
-  static final bodyLarge = body.copyWith(fontSize: 24, height: 1.35);
+  static final bodyLarge = body.copyWith(
+    fontSize: 28,
+    height: 1.15,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.6,
+  );
 
   /// Dates, durations, status. Sentence case.
   static const note = TextStyle(
-    fontFamily: courierFamily,
+    fontFamily: yoursFamily,
     fontSize: 13,
     height: 1.35,
-    fontWeight: FontWeight.w400,
-    color: Inks.toner,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0.1,
+    color: Inks.ink,
   );
 }
 

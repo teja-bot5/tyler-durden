@@ -16,7 +16,7 @@ class PlayButton extends StatelessWidget {
       label: playing ? 'Pause' : 'Play',
       excludeSemantics: true,
       child: Material(
-        color: Inks.stock,
+        color: Inks.bone,
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -25,7 +25,7 @@ class PlayButton extends StatelessWidget {
             dimension: Space.s72,
             child: Icon(
               playing ? Icons.pause : Icons.play_arrow,
-              color: Inks.toner,
+              color: Inks.ink,
               size: Space.s32,
             ),
           ),

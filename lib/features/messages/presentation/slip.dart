@@ -51,7 +51,7 @@ class Slip extends StatelessWidget {
           decoration: BoxDecoration(
             color: slipTone(m, now),
             borderRadius: const BorderRadius.all(Radius.circular(Radii.slip)),
-            border: Border.all(color: Inks.toner, width: Sizes.hairline),
+            border: Border.all(color: Inks.ink, width: Sizes.hairline),
           ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(

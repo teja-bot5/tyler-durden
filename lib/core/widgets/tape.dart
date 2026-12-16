@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
@@ -9,11 +7,12 @@ import 'stencil.dart';
 /// the slips it is laid across.
 const tapeMaxTextScale = 1.3;
 
-/// The Tape: a soap strip at −4° carrying his first-person line.
-/// Never placed over a control; it ignores touches.
+/// His display: a dark panel where his first-person line lights up in red
+/// dot-matrix, like the screen on a field recorder. Never placed over a
+/// control; it ignores touches.
 ///
-/// When [line] changes it slaps down in two stepped frames, unless motion is
-/// reduced.
+/// When [line] changes it flickers on in two stepped frames, unless motion
+/// is reduced.
 class Tape extends StatefulWidget {
   const Tape({super.key, required this.line});
 
@@ -53,19 +52,18 @@ class _TapeState extends State<Tape> with SingleTickerProviderStateMixin {
         child: AnimatedBuilder(
           animation: _slap,
           builder: (context, child) {
-            // Two frames: lifted and large, then down.
-            final scale = _slap.value < 0.5 ? 1.12 : 1.0;
-            return Transform.rotate(
-              angle: Sizes.tapeAngleDegrees * pi / 180,
-              child: Transform.scale(scale: scale, child: child),
-            );
+            // Two frames: dark, then lit.
+            return Opacity(opacity: _slap.value < 0.5 ? 0 : 1, child: child);
           },
-          child: ColoredBox(
-            color: Inks.soap,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              color: Inks.panel,
+              borderRadius: BorderRadius.all(Radius.circular(Radii.display)),
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: Space.s16,
-                vertical: Space.s8,
+                vertical: Space.s16,
               ),
               child: MediaQuery.withClampedTextScaling(
                 maxScaleFactor: tapeMaxTextScale,
@@ -73,7 +71,12 @@ class _TapeState extends State<Tape> with SingleTickerProviderStateMixin {
                 // breaking "OF / THESE." across two rows.
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Stencil(widget.line, maxLines: 1),
+                  alignment: Alignment.centerLeft,
+                  child: Stencil(
+                    widget.line,
+                    maxLines: 1,
+                    color: Inks.signal,
+                  ),
                 ),
               ),
             ),

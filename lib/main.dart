@@ -51,7 +51,7 @@ Future<void> main() async {
 Stream<LicenseEntry> _fontLicences() async* {
   final ofl = await rootBundle.loadString('assets/fonts/OFL.txt');
   yield LicenseEntryWithLineBreaks([
-    'Big Shoulders Stencil Display',
-    'Courier Prime',
+    'Doto',
+    'Schibsted Grotesk',
   ], ofl);
 }

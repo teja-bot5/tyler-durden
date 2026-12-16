@@ -73,7 +73,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final note = TylerType.note.copyWith(color: Inks.stock);
+    final note = TylerType.note.copyWith(color: Inks.bone);
     return PopScope(
       canPop: _leaveNow || (_stage == WriteStage.writing && _text.isEmpty),
       onPopInvokedWithResult: (didPop, _) {
@@ -157,7 +157,7 @@ class _Sheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: const BoxDecoration(
-        color: Inks.stock,
+        color: Inks.bone,
         borderRadius: BorderRadius.all(Radius.circular(Radii.slip)),
       ),
       child: Padding(
@@ -173,7 +173,7 @@ class _Sheet extends StatelessWidget {
           keyboardType: TextInputType.multiline,
           textCapitalization: TextCapitalization.sentences,
           style: TylerType.body,
-          cursorColor: Inks.toner,
+          cursorColor: Inks.ink,
           decoration: const InputDecoration(
             hintText: 'Say it here. He keeps it.',
             counterText: '',

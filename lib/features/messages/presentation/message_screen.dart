@@ -75,7 +75,7 @@ class _Gone extends StatelessWidget {
       padding: const EdgeInsets.all(Space.margin),
       child: Text(
         "It's gone. You threw it away.",
-        style: TylerType.body.copyWith(color: Inks.stock),
+        style: TylerType.body.copyWith(color: Inks.bone),
       ),
     );
   }
@@ -231,7 +231,7 @@ class _VoicePlayerState extends ConsumerState<_VoicePlayer> {
     final m = widget.message;
     final both = m.originalAudioPath != null && m.tylerAudioPath != null;
     final s = _player.state;
-    final note = TylerType.note.copyWith(color: Inks.stock);
+    final note = TylerType.note.copyWith(color: Inks.bone);
     final total = s.duration?.inMilliseconds ?? m.durationMs ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -295,13 +295,13 @@ class _Progress extends StatelessWidget {
             child: SizedBox(
               height: Sizes.hairline,
               width: double.infinity,
-              child: ColoredBox(color: Inks.stock),
+              child: ColoredBox(color: Inks.bone),
             ),
           ),
           FractionallySizedBox(
             alignment: Alignment.centerLeft,
             widthFactor: value,
-            child: const ColoredBox(color: Inks.stock),
+            child: const ColoredBox(color: Inks.bone),
           ),
         ],
       ),

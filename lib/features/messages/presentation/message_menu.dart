@@ -8,7 +8,7 @@ import '../../../core/router/messenger.dart';
 import '../../../core/theme/theme.dart';
 import '../domain/message_actions.dart';
 
-/// The two things you can do to a message, everywhere (DESIGN.md §5).
+/// The two things you can do to a message, everywhere.
 enum MessageMenuAction { reschedule, delete }
 
 const messageMenuItems = [

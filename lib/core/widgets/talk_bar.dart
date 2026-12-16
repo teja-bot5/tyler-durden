@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../theme/theme.dart';
 import 'stencil.dart';
 
-/// The biggest thing on Home: stock fill, square, stencil label, blood dot.
+/// The biggest thing on Home: the recorder's main key. Bone, rounded, his
+/// dot-matrix label and the red record dot.
 class TalkBar extends StatelessWidget {
   const TalkBar({super.key, required this.onTap});
 
@@ -16,12 +17,15 @@ class TalkBar extends StatelessWidget {
       label: 'Talk to him. Record a voice message.',
       excludeSemantics: true,
       child: Material(
-        color: Inks.stock,
-        shape: const RoundedRectangleBorder(),
+        color: Inks.bone,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(Radii.key)),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           splashFactory: NoSplash.splashFactory,
-          highlightColor: Inks.aged1,
+          highlightColor: Inks.pressed,
           child: const SizedBox(
             height: Sizes.talkBar,
             width: double.infinity,
@@ -48,7 +52,7 @@ class _RecordDot extends StatelessWidget {
     return const SizedBox.square(
       dimension: Sizes.recordDot,
       child: DecoratedBox(
-        decoration: BoxDecoration(color: Inks.blood, shape: BoxShape.circle),
+        decoration: BoxDecoration(color: Inks.signal, shape: BoxShape.circle),
       ),
     );
   }

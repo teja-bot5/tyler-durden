@@ -8,7 +8,7 @@ class Stencil extends StatelessWidget {
     this.text, {
     super.key,
     this.style = TylerType.display,
-    this.color = Inks.toner,
+    this.color = Inks.ink,
     this.maxLines,
     this.textAlign,
   });
