@@ -74,10 +74,7 @@ class _Gone extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(Space.margin),
-      child: Text(
-        "It's gone. You threw it away.",
-        style: TylerType.body,
-      ),
+      child: Text("It's gone. You threw it away.", style: TylerType.body),
     );
   }
 }
@@ -112,7 +109,8 @@ class _Body extends ConsumerWidget {
               children: [
                 Text(
                   '${kindWords(m)} — ${Fmt.dayMonth(m.createdAt)} '
-                  '${Fmt.clock(m.createdAt)}'.toUpperCase(),
+                          '${Fmt.clock(m.createdAt)}'
+                      .toUpperCase(),
                   style: TylerType.label,
                 ),
                 const SizedBox(height: Space.s12),

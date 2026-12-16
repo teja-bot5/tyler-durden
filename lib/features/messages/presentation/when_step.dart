@@ -102,17 +102,17 @@ class _WhenStepState extends ConsumerState<WhenStep> {
                   style: strong,
                 ),
                 Slider(
-            value: _window.toDouble(),
-            max: (decideWindows.length - 1).toDouble(),
-            divisions: decideWindows.length - 1,
-            label: _labels[_window],
-            semanticFormatterCallback: (v) => _labels[v.round()],
-            onChanged: (v) {
-              if (v.round() == _window) return;
-              unawaited(ref.read(hapticsProvider).clockTick());
-              setState(() => _window = v.round());
-            },
-          ),
+                  value: _window.toDouble(),
+                  max: (decideWindows.length - 1).toDouble(),
+                  divisions: decideWindows.length - 1,
+                  label: _labels[_window],
+                  semanticFormatterCallback: (v) => _labels[v.round()],
+                  onChanged: (v) {
+                    if (v.round() == _window) return;
+                    unawaited(ref.read(hapticsProvider).clockTick());
+                    setState(() => _window = v.round());
+                  },
+                ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

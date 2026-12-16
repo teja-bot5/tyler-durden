@@ -160,9 +160,8 @@ class _Stack extends ConsumerWidget {
     final tape = this.tape;
     // His block: top gap, padding, label, two rows of his capitals, then
     // room for its shadow and a gap before the first slip.
-    final scale = MediaQuery.textScalerOf(
-      context,
-    ).clamp(maxScaleFactor: tapeMaxTextScale);
+    final scale = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: tapeMaxTextScale);
     final tapeRoom =
         Space.s8 +
         Space.s12 +
