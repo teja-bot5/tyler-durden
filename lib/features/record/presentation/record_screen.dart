@@ -279,24 +279,24 @@ class RecordScreenState extends ConsumerState<RecordScreen> {
                   child: MediaQuery.withClampedTextScaling(
                     maxScaleFactor: chromeMaxTextScale,
                     child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: 'Back',
-                        icon: const Icon(Icons.arrow_back),
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
-                      const SizedBox(width: Space.s8),
-                      Expanded(child: Text(status, style: note)),
-                      Semantics(
-                        liveRegion: _stage == RecordStage.recording,
-                        child: Text(
-                          '${Fmt.duration(_elapsed.inMilliseconds)} / '
-                          '${Fmt.duration(maxRecording.inMilliseconds)}',
-                          style: note,
+                      children: [
+                        IconButton(
+                          tooltip: 'Back',
+                          icon: const Icon(Icons.arrow_back),
+                          onPressed: () => Navigator.of(context).maybePop(),
                         ),
-                      ),
-                    ],
-                  ),
+                        const SizedBox(width: Space.s8),
+                        Expanded(child: Text(status, style: note)),
+                        Semantics(
+                          liveRegion: _stage == RecordStage.recording,
+                          child: Text(
+                            '${Fmt.duration(_elapsed.inMilliseconds)} / '
+                            '${Fmt.duration(maxRecording.inMilliseconds)}',
+                            style: note,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 Expanded(child: _middle(note)),
