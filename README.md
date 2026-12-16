@@ -8,6 +8,8 @@ hear your own words in his voice.
 
 No account, no cloud, no feed. One screen, one button, and a guy who remembers.
 
+[Download the APK](https://github.com/teja-bot5/tyler-durden/releases/latest) · [Contact](#contact) · [Report a bug](https://github.com/teja-bot5/tyler-durden/issues/new)
+
 <p>
   <img src="test/golden/goldens/home_slips.png" width="200" alt="Home: your slips, newest on top, with his tape across them">
   <img src="test/golden/goldens/record_recording.png" width="200" alt="Recording with the live waveform">
@@ -217,6 +219,15 @@ Then `git tag v0.1.0 && git push origin v0.1.0`.
 "Tyler Durden" is the name of a character in a novel and film owned by others.
 This project isn't affiliated with or endorsed by them. It uses no film
 quotes, stills or likenesses.
+
+## Contact
+
+Built by **Tejavardhan Lanke** ([@teja-bot5](https://github.com/teja-bot5)),
+a final-year IT student and freelance web developer in Vijayawada, India.
+
+- Found a bug or want a feature? [Open an issue](https://github.com/teja-bot5/tyler-durden/issues/new).
+- Want to work together or hire me? Reach me through my
+  [GitHub profile](https://github.com/teja-bot5).
 
 ## Contributing
 
