@@ -47,7 +47,7 @@ class _TapeState extends State<Tape> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: Semantics(
-        label: widget.line,
+        label: widget.line.replaceAll('\n', ' '),
         excludeSemantics: true,
         child: AnimatedBuilder(
           animation: _slap,
@@ -67,12 +67,16 @@ class _TapeState extends State<Tape> with SingleTickerProviderStateMixin {
               ),
               child: MediaQuery.withClampedTextScaling(
                 maxScaleFactor: tapeMaxTextScale,
-                // One line always: a long count shrinks to fit rather than
-                // breaking "OF / THESE." across two rows.
+                // Two fixed rows: a long count shrinks to fit rather than
+                // breaking a row in the wrong place.
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Stencil(widget.line, maxLines: 1, color: Inks.signal),
+                  child: Stencil(
+                    widget.line,
+                    style: TylerType.displayLarge,
+                    color: Inks.signal,
+                  ),
                 ),
               ),
             ),

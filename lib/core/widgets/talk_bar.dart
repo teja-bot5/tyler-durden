@@ -34,7 +34,12 @@ class TalkBar extends StatelessWidget {
               children: [
                 _RecordDot(),
                 SizedBox(width: Space.s12),
-                Flexible(child: Stencil('Talk to him', maxLines: 1)),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Stencil('Talk to him'),
+                  ),
+                ),
               ],
             ),
           ),
