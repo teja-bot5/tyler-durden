@@ -1,6 +1,6 @@
 /* Runs the real APK on an emulator: does it start, does it draw, does the notification arrive while it is closed?
    Talks to the page over the WebView debugging port, so it needs the debug build. */
-import { execSync } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const ID = 'io.github.tejabot5.tyler.soap';
@@ -56,6 +56,7 @@ const until = async (js, code, s = 90) => {
 };
 
 sh(`adb install -r -g ${APK}`);
+spawn('sh', ['-c', 'adb logcat > shots/logcat.txt'], { detached: true, stdio: 'ignore' }).unref();
 /* a smaller screen, because this one is drawn without a graphics card */
 adb('wm size 540x1200');
 adb('wm density 210');
