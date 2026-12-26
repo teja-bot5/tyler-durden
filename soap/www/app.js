@@ -872,7 +872,8 @@ function peeled() {
   cur.fall = 0.001;
   thud(90, 0.35, 0.25);
   buzz([12, 40, 20]);
-  setTimeout(startPlay, 520);
+  const o = cur;
+  setTimeout(() => cur === o && startPlay(), 520);
 }
 /* ---------- playback: he talks, the words press in ---------- */
 let voice = 0,
@@ -912,7 +913,7 @@ function sayer(text, note) {
   return { say: 1, note: !!note, words, at, end: t + 0.7, grp, g: -1, t: 0 };
 }
 function startPlay() {
-  if (mode !== 'falling' && !window.__man) return;
+  if (mode !== 'falling') return;
   mode = 'play';
   $('top').style.opacity = 0;
   dock('two');
