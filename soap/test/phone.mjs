@@ -91,12 +91,15 @@ await js("[...document.querySelectorAll('#sheet button')].find((b) => b.textCont
 check('the note is wrapped', await until(js, "__t.mode === 'home' && __t.items.length === 2", 60));
 await nap(3);
 shot('5-shelf');
-await js('(async () => { __t.items[1].at = Date.now() + 75000; __t.SET.reach = 1; __t.save(__t.items[1]); await __t.line; __t.plan(); return 1; })()');
+await js('(async () => { __t.items[1].at = Date.now() + 90000; __t.SET.reach = 1; __t.save(__t.items[1]); await __t.line; __t.plan(); return 1; })()');
 await nap(3);
 console.log(adb('dumpsys alarm').split('\n').filter((l) => l.includes(ID)).slice(0, 6).join('\n'));
 adb('input keyevent KEYCODE_HOME');
-await nap(2);
+await nap(12);
 adb(`am kill ${ID}`);
+await nap(3);
+const alive = sh(`adb shell pidof ${ID} || true`).trim();
+check('Android has shut the app down', !alive, alive);
 let seen = false;
 for (let i = 0; i < 60 && !seen; i++) {
   await nap(3);
