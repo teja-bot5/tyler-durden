@@ -37,7 +37,7 @@ window.__man = true;
 
 
 def check(what, ok):
-    print('ok  ' if ok else 'FAIL', what)
+    print('ok  ' if ok else 'FAIL', what, flush=True)
     assert ok, what
 
 
@@ -46,17 +46,21 @@ with sync_playwright() as p:
         '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
         '--autoplay-policy=no-user-gesture-required',
         '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'])
-    page = browser.new_context(viewport={'width': 300, 'height': 600}, permissions=['microphone']).new_page()
-    page.set_default_timeout(60_000)
+    context = browser.new_context(viewport={'width': 300, 'height': 600}, permissions=['microphone'])
+    context.add_init_script(SETUP)
+    page = context.new_page()
     errors = []
-    page.on('pageerror', lambda e: errors.append(str(e)))
-    page.add_init_script(SETUP)
-    js = page.evaluate
 
     def load():
-        page.goto(URL)
+        # A new tab each time, like a phone that closed the app and opened it again.
+        global page, js
+        old, page = page, context.new_page()
+        old.close()
+        page.set_default_timeout(120_000)
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        js = page.evaluate
+        page.goto(URL, wait_until='commit')
         page.wait_for_function('window.__t')
-        page.wait_for_function("__t.mode !== 'home' || __t.items.length >= 0")
         page.wait_for_timeout(1500)
 
     def go(seconds, fps=20):

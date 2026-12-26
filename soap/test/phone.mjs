@@ -27,7 +27,8 @@ async function page() {
       await new Promise((ok, no) => ((ws.onopen = ok), (ws.onerror = no)));
       let n = 0;
       return (code) =>
-        new Promise((ok) => {
+        new Promise((ok, no) => {
+          ws.onclose = () => no(new Error('The app or the emulator went away'));
           const id = ++n;
           const on = (e) => {
             const m = JSON.parse(e.data);
@@ -55,7 +56,9 @@ const until = async (js, code, s = 90) => {
 };
 
 sh(`adb install -r -g ${APK}`);
-adb('settings put global window_animation_scale 1');
+/* a smaller screen, because this one is drawn without a graphics card */
+adb('wm size 540x1200');
+adb('wm density 210');
 adb(`am start -n ${ID}/.MainActivity`);
 let js = await page();
 check('the page starts', await until(js, "!!window.__t && __t.mode === 'intro'"), await js('navigator.userAgent'));
