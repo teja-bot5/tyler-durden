@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.tejabot5.tyler.soap",
+  "appName": "Tyler",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "android": { "backgroundColor": "#000000" },
+  "plugins": {
+    "SystemBars": { "style": "DARK", "initialViewportFitValueHint": "cover" },
+    "LocalNotifications": { "smallIcon": "ic_stat_tyler", "iconColor": "#2456FF" }
+  }
+}

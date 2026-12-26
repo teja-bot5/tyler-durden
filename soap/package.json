@@ -1,0 +1,20 @@
+{
+  "name": "tyler-soap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Leave yourself something. He brings it back when you've forgotten it.",
+  "scripts": {
+    "sync": "cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js && cap sync android",
+    "test": "python3 test/flow.py"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/local-notifications": "9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "prettier": "3.10.3"
+  }
+}

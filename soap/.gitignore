@@ -1,0 +1,6 @@
+node_modules/
+# The person behind the counter. This repo is public, so his pictures stay on his own machine.
+www/me/*
+!www/me/README.md
+android/key.properties
+*.jks

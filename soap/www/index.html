@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tyler</title>
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
+    />
+    <style>
+      @font-face {
+        font-family: Gab;
+        src: url(gab.woff2);
+        font-weight: 400 900;
+      }
+      @font-face {
+        font-family: Ui;
+        src: url(ui.woff2);
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+      }
+      @font-face {
+        font-family: Te;
+        src: url(te.woff2);
+        font-weight: 400 900;
+        unicode-range: U+0964-0965, U+0C00-0C7F, U+200C-200D;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      :root {
+        color-scheme: dark;
+        --tp: env(safe-area-inset-top, 0px);
+        --bt: max(24px, 3.4vh, env(safe-area-inset-bottom, 0px) + 14px);
+      }
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        background: #161616;
+        color: #f6f4ef;
+        font:
+          500 16px/1.35 Ui,
+          Te,
+          system-ui,
+          sans-serif;
+      }
+      :root {
+        --ivory: linear-gradient(#fdfbf4, #e9e6db);
+        --iv: inset 0 1px 0 #fff, inset 0 -1px 0 #cfcbbd, 0 5px 0 #9d998b, 0 14px 20px -4px #000a;
+        --steel: linear-gradient(#3b403e, #2c302f);
+        --st: inset 0 1px 0 #ffffff24, 0 5px 0 #141716, 0 14px 20px -4px #000a;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        background: none;
+        padding: 0;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 4px;
+      }
+      #app {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 100%;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      @media (min-width: 560px) {
+        #app {
+          width: auto;
+          aspect-ratio: 390/844;
+          height: min(94vh, 900px);
+          border-radius: 48px;
+        }
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100% !important;
+        height: 100% !important;
+        display: block;
+      }
+      #top {
+        position: absolute;
+        left: 24px;
+        right: 24px;
+        top: calc(var(--tp) + max(12px, 2vh));
+        text-align: center;
+        pointer-events: none;
+      }
+      #top h1 {
+        font-size: 32px;
+        font-weight: 660;
+        font-stretch: 108%;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+        background: linear-gradient(#a9b0a6 12%, #fffef8 78%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        padding-bottom: 0.06em;
+      }
+      #top p {
+        color: #b4b9b0;
+        margin-top: 1px;
+        font-size: 16px;
+      }
+      #top.sw {
+        animation: sw 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      @keyframes sw {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+      }
+      #dock {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        bottom: var(--bt);
+        height: 68px;
+      }
+      #dock button {
+        position: absolute;
+        top: 0;
+        height: 68px;
+        border-radius: 14px;
+        transition:
+          left 0.5s cubic-bezier(0.3, 1.35, 0.4, 1),
+          width 0.5s cubic-bezier(0.3, 1.35, 0.4, 1),
+          opacity 0.25s,
+          color 0.3s,
+          transform 0.12s,
+          box-shadow 0.12s;
+        white-space: nowrap;
+        overflow: hidden;
+        font-size: 18px;
+        font-weight: 640;
+        letter-spacing: -0.015em;
+      }
+      #dock button:active {
+        transform: translateY(4px);
+        box-shadow:
+          inset 0 2px 4px #0003,
+          0 1px 0 #55534a,
+          0 3px 6px #0008;
+      }
+      #dock .off {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #a {
+        background: var(--ivory);
+        box-shadow: var(--iv);
+        color: #111412;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+      #a.dim {
+        background: var(--steel);
+        box-shadow: var(--st);
+        color: #a6aba4;
+      }
+      #a.run {
+        background: linear-gradient(90deg, #59605c var(--p, 0%), #2f3432 0);
+        box-shadow: var(--st);
+        color: #f6f4ef;
+        transition:
+          left 0.5s,
+          width 0.5s,
+          opacity 0.25s,
+          transform 0.12s,
+          box-shadow 0.12s;
+      }
+      #a[data-i] {
+        justify-content: space-between;
+        padding: 0 20px 0 22px;
+      }
+      #a[data-i]::after {
+        flex: none;
+      }
+      #a[data-i='soap']::after {
+        content: '';
+        width: 22px;
+        height: 30px;
+        border-radius: 6px;
+        background: linear-gradient(115deg, #fff7 4%, #fff0 40%), var(--hue);
+        box-shadow:
+          inset 0 -3px 4px #0004,
+          0 2px 3px #0005;
+        transform: rotate(8deg);
+        transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.4, 1);
+      }
+      #a[data-i='soap']:active::after {
+        transform: rotate(-6deg);
+      }
+      #a[data-i='new']::after {
+        content: '';
+        width: 20px;
+        height: 20px;
+        background:
+          linear-gradient(#111412 0 0) 50%/3px 100% no-repeat,
+          linear-gradient(#111412 0 0) 50%/100% 3px no-repeat;
+        transition: transform 0.3s;
+      }
+      #a[data-i='new']:active::after {
+        transform: rotate(90deg);
+      }
+      #a.run span {
+        font-variant-numeric: tabular-nums;
+        color: #c5cac2;
+        margin-left: 10px;
+      }
+      #b svg {
+        width: 25px;
+        display: block;
+        margin: auto;
+      }
+      #b {
+        background: var(--steel);
+        box-shadow: var(--st);
+      }
+      #m {
+        background: var(--steel);
+        box-shadow: var(--st);
+        display: grid;
+        place-items: center;
+      }
+      #m.hot {
+        background: var(--ivory);
+        box-shadow: var(--iv);
+        color: #111412;
+      }
+      #m i {
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: #000;
+        transform: scale(0);
+        transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.4, 1);
+      }
+      #m.stop i {
+        transform: scale(1);
+      }
+      #m svg {
+        width: 28px;
+        transition: transform 0.2s;
+      }
+      #m.stop svg {
+        transform: scale(0);
+      }
+      #months {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(var(--bt) + 138px);
+        display: flex;
+        gap: 0;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        padding: 0 calc(50% - 62px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+        touch-action: pan-x;
+      }
+      #months::-webkit-scrollbar {
+        display: none;
+      }
+      #months.on {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #months button {
+        flex: 0 0 124px;
+        height: 48px;
+        scroll-snap-align: center;
+        font-size: 22px;
+        font-weight: 600;
+        color: #a1a79f;
+        transition:
+          color 0.2s,
+          transform 0.2s;
+      }
+      #months button.on {
+        color: #f6f4ef;
+        transform: scale(1.12);
+      }
+      #who {
+        position: absolute;
+        left: 50%;
+        top: calc(var(--tp) + max(12px, 2vh));
+        width: 204px;
+        height: 50px;
+        margin-left: -102px;
+        border-radius: 14px;
+        background: #121514;
+        box-shadow:
+          inset 0 2px 5px #000,
+          0 1px 0 #ffffff1c;
+        display: flex;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+      #who.on {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #who i {
+        position: absolute;
+        left: 4px;
+        top: 4px;
+        width: 98px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--ivory);
+        box-shadow:
+          inset 0 1px 0 #fff,
+          0 2px 0 #9d998b;
+        transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.4, 1);
+      }
+      #who button {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        font-weight: 620;
+        color: #a6aba4;
+        transition: color 0.2s;
+      }
+      #who button.on {
+        color: #111412;
+      }
+      #who svg {
+        width: 22px;
+      }
+      #x {
+        position: absolute;
+        right: 12px;
+        top: calc(var(--tp) + max(6px, calc(2vh - 6px)));
+        width: 48px;
+        height: 48px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+      #x.on {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #x svg {
+        width: 20px;
+      }
+      #txt {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        bottom: calc(var(--bt) + 82px);
+        height: 92px;
+        resize: none;
+        border: 0;
+        border-radius: 14px;
+        background: #171a19ee;
+        color: #f6f4ef;
+        font:
+          500 19px/1.35 Ui,
+          Te,
+          system-ui,
+          sans-serif;
+        padding: 14px 16px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      #txt.on {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #txt:read-only {
+        height: 112px;
+        overflow-y: auto;
+        touch-action: pan-y;
+        user-select: text;
+      }
+      #txt:focus {
+        outline: 2px solid #f6f4ef;
+      }
+      #txt::placeholder {
+        color: #8d938c;
+      }
+      .seg {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        bottom: calc(var(--bt) + 82px);
+        height: 50px;
+        border-radius: 14px;
+        background: #121514;
+        box-shadow:
+          inset 0 2px 5px #000,
+          0 1px 0 #ffffff1c;
+        display: flex;
+        padding: 4px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+      .seg.on {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .seg button {
+        flex: 1 1 auto;
+        padding: 0 8px;
+        height: 40px;
+        border-radius: 10px;
+        color: #a6aba4;
+        font-weight: 600;
+        font-size: 15px;
+        letter-spacing: -0.01em;
+        transition: color 0.2s;
+      }
+      .seg button.on {
+        background: var(--ivory);
+        box-shadow:
+          inset 0 1px 0 #fff,
+          0 2px 0 #9d998b;
+        color: #111412;
+      }
+      .two #months {
+        right: 44%;
+        padding: 0 calc(28% - 62px);
+      }
+      #hrs {
+        position: absolute;
+        left: 56%;
+        right: 0;
+        bottom: calc(var(--bt) + 138px);
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        padding: 0 calc(22% - 45px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+        touch-action: pan-x;
+      }
+      #hrs::-webkit-scrollbar {
+        display: none;
+      }
+      .two #hrs {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .two #months,
+      .two #hrs {
+        -webkit-mask: linear-gradient(90deg, #0000 8%, #000 34%, #000 66%, #0000 92%);
+        mask: linear-gradient(90deg, #0000 8%, #000 34%, #000 66%, #0000 92%);
+      }
+      #hrs button {
+        flex: 0 0 90px;
+        height: 48px;
+        scroll-snap-align: center;
+        font-size: 22px;
+        font-weight: 600;
+        color: #a1a79f;
+      }
+      #hrs button.on {
+        color: #f6f4ef;
+        transform: scale(1.1);
+      }
+      #more {
+        position: absolute;
+        left: 12px;
+        top: calc(var(--tp) + max(6px, calc(2vh - 6px)));
+        width: 48px;
+        height: 48px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+      #more.on {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #more svg {
+        width: 22px;
+      }
+      #sheet {
+        position: absolute;
+        inset: 0;
+        background: #000a;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s;
+      }
+      #sheet.on {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #sheet div {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: max(16px, 2.4vh, env(safe-area-inset-bottom, 0px) + 8px);
+        background: #1f2322;
+        border-radius: 18px;
+        padding: 8px;
+        transform: translateY(30px);
+        transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      #sheet div {
+        max-height: 72%;
+        overflow-y: auto;
+        touch-action: pan-y;
+      }
+      #sheet div span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #sheet em {
+        flex: none;
+        max-width: 60%;
+      }
+      #sheet.on div {
+        transform: none;
+      }
+      #sheet div button {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+        width: 100%;
+        min-height: 56px;
+        padding: 0 16px;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: 600;
+        text-align: left;
+      }
+      #sheet div button:active {
+        background: #2c302f;
+      }
+      #sheet em {
+        font-style: normal;
+        font-weight: 500;
+        font-size: 16px;
+        color: #a6aba4;
+        text-align: right;
+      }
+      #toast {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        bottom: calc(var(--bt) + 80px);
+        height: 52px;
+        border-radius: 14px;
+        background: #2c302f;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 6px 0 16px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(12px);
+        transition:
+          opacity 0.25s,
+          transform 0.3s;
+      }
+      #toast.on {
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+      }
+      #toast button {
+        height: 44px;
+        padding: 0 16px;
+        font-weight: 700;
+      }
+      #note {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        top: calc(var(--tp) + 12px);
+        min-height: 72px;
+        border-radius: 18px;
+        background: #2c302f;
+        padding: 12px 16px;
+        text-align: left;
+        transform: translateY(-130%);
+        transition: transform 0.5s cubic-bezier(0.2, 1.1, 0.3, 1);
+        box-shadow: 0 12px 40px #000;
+      }
+      #note.on {
+        transform: none;
+      }
+      #note b {
+        display: block;
+        font-weight: 700;
+      }
+      #note span {
+        color: #c5cac2;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="gl"></canvas>
+      <div id="top">
+        <h1></h1>
+        <p></p>
+      </div>
+      <div id="who">
+        <i></i
+        ><button id="w0" class="on">
+          <svg viewBox="0 0 22 12" fill="currentColor">
+            <path
+              d="M1 1.5h8.6c.5.8 2.3.8 2.8 0H21v2.2c-.5.2-.7.7-.8 1.4-.4 3.300-2 5.400-4.400 5.400-2.400 0-3.700-1.700-4.100-4.700-.1-.8-1.300-.8-1.400 0C9.900 8.800 8.600 10.500 6.200 10.500 3.800 10.500 2.200 8.400 1.800 5.100 1.700 4.400 1.500 3.900 1 3.700z"
+            /></svg
+          >Him</button
+        ><button id="w1">
+          <svg
+            viewBox="0 0 22 14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.200"
+            stroke-linecap="round"
+            style="width: 18px"
+          >
+            <path d="M2 6v2M6.500 3v8M11 1.200v11.600M15.500 4v6M20 6v2" /></svg
+          >You
+        </button>
+      </div>
+      <button id="x" aria-label="Close">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+          <path d="M3 3l14 14M17 3L3 17" />
+        </svg>
+      </button>
+      <div id="months"></div>
+      <div id="hrs"></div>
+      <div id="ton" class="seg"><button>Low</button><button>Rough</button><button>Far</button></div>
+      <div id="opt" class="seg">
+        <button>Let him decide</button><button>Pick a day</button><button>Just keep it</button>
+      </div>
+      <textarea id="txt" maxlength="1000" aria-label="Your message"></textarea>
+      <button id="more" aria-label="More">
+        <svg viewBox="0 0 22 22" fill="currentColor">
+          <circle cx="4" cy="11" r="2" />
+          <circle cx="11" cy="11" r="2" />
+          <circle cx="18" cy="11" r="2" />
+        </svg>
+      </button>
+      <div id="dock">
+        <button id="a"></button><button id="b"></button
+        ><button id="m" aria-label="Record a message">
+          <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <rect x="9.5" y="3" width="9" height="14" rx="4.5" fill="currentColor" stroke="none" />
+            <path d="M5 13.5a9 9 0 0 0 18 0M14 22.5V26" /></svg
+          ><i></i>
+        </button>
+      </div>
+      <button id="note"><b>You, 14 November</b><span>You left yourself something. 0:13</span></button>
+      <div id="toast" role="status"><span>Thrown away</span><button>Undo</button></div>
+      <div id="sheet"><div></div></div>
+    </div>
+    <script src="capacitor.js"></script>
+    <script src="env.js"></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

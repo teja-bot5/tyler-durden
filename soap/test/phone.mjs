@@ -1,0 +1,118 @@
+/* Runs the real APK on an emulator: does it start, does it draw, does the notification arrive while it is closed?
+   Talks to the page over the WebView debugging port, so it needs the debug build. */
+import { execSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+const ID = 'io.github.tejabot5.tyler.soap';
+const APK = 'android/app/build/outputs/apk/debug/app-debug.apk';
+const sh = (c) => execSync(c, { encoding: 'utf8', maxBuffer: 1 << 26 });
+const adb = (c) => sh(`adb shell ${c}`);
+const nap = (s) => new Promise((ok) => setTimeout(ok, s * 1000));
+mkdirSync('shots', { recursive: true });
+const shot = (n) => writeFileSync(`shots/${n}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 1 << 26 }));
+
+let failed = 0;
+const check = (what, ok, more = '') => {
+  console.log(ok ? 'ok  ' : 'FAIL', what, more);
+  if (!ok) failed++;
+};
+
+async function page() {
+  for (let i = 0; i < 40; i++) {
+    try {
+      const pid = adb(`pidof ${ID}`).trim();
+      sh(`adb forward tcp:9222 localabstract:webview_devtools_remote_${pid}`);
+      const t = (await (await fetch('http://127.0.0.1:9222/json')).json()).find((t) => t.type === 'page');
+      const ws = new WebSocket(t.webSocketDebuggerUrl);
+      await new Promise((ok, no) => ((ws.onopen = ok), (ws.onerror = no)));
+      let n = 0;
+      return (code) =>
+        new Promise((ok) => {
+          const id = ++n;
+          const on = (e) => {
+            const m = JSON.parse(e.data);
+            if (m.id !== id) return;
+            ws.removeEventListener('message', on);
+            ok(m.result?.exceptionDetails ? 'ERR ' + m.result.exceptionDetails.exception?.description : m.result?.result?.value);
+          };
+          ws.addEventListener('message', on);
+          ws.send(
+            JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: code, awaitPromise: true, returnByValue: true } }),
+          );
+        });
+    } catch {
+      await nap(3);
+    }
+  }
+  throw new Error('The page never opened');
+}
+const until = async (js, code, s = 90) => {
+  for (let i = 0; i < s; i++) {
+    if ((await js(code)) === true) return true;
+    await nap(1);
+  }
+  return false;
+};
+
+sh(`adb install -r -g ${APK}`);
+adb('settings put global window_animation_scale 1');
+adb(`am start -n ${ID}/.MainActivity`);
+let js = await page();
+check('the page starts', await until(js, "!!window.__t && __t.mode === 'intro'"), await js('navigator.userAgent'));
+await nap(8);
+shot('1-hello');
+await js("document.querySelector('#a').click()");
+await nap(20);
+shot('2-home');
+check('he hands over the sample', await js("__t.mode === 'home' && __t.items.length === 1"));
+check('it knows it is on a phone', await js('Capacitor.isNativePlatform()'));
+console.log('     insets', await js("getComputedStyle(document.querySelector('#top')).top + ' ' + innerWidth + 'x' + innerHeight"));
+
+const mic = await js(`(async () => { try { const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const r = new MediaRecorder(s), c = []; r.ondataavailable = (e) => c.push(e.data); r.start();
+  await new Promise((q) => setTimeout(q, 1500)); await new Promise((q) => { r.onstop = q; r.stop(); });
+  s.getTracks().forEach((t) => t.stop()); return r.mimeType + ' ' + c.reduce((a, b) => a + b.size, 0); } catch (e) { return 'no: ' + e; } })()`);
+check('the microphone records', !String(mic).startsWith('no') && !String(mic).startsWith('ERR'), mic);
+
+/* leave a note, then make it due in 75 seconds and close the app */
+await js("(__t.go.record(), __t.go.write(), document.querySelector('#txt').value = 'Call Amma', document.querySelector('#txt').dispatchEvent(new Event('input')), 1)");
+await nap(3);
+shot('3-note');
+await js("document.querySelector('#a').click()");
+await nap(4);
+shot('4-when');
+await js("document.querySelector('#a').click()");
+await nap(1);
+await js("[...document.querySelectorAll('#sheet button')].find((b) => b.textContent.startsWith('Let him')).click()");
+check('the note is wrapped', await until(js, "__t.mode === 'home' && __t.items.length === 2", 60));
+await nap(3);
+shot('5-shelf');
+await js('(async () => { __t.items[1].at = Date.now() + 75000; __t.SET.reach = 1; __t.save(__t.items[1]); await __t.line; __t.plan(); return 1; })()');
+await nap(3);
+console.log(adb('dumpsys alarm').split('\n').filter((l) => l.includes(ID)).slice(0, 6).join('\n'));
+adb('input keyevent KEYCODE_HOME');
+await nap(2);
+adb(`am kill ${ID}`);
+let seen = false;
+for (let i = 0; i < 60 && !seen; i++) {
+  await nap(3);
+  seen = adb('dumpsys notification --noredact').includes('You left yourself something');
+}
+check('the notification arrives while the app is closed', seen);
+adb('cmd statusbar expand-notifications');
+await nap(4);
+shot('6-notification');
+adb('cmd statusbar collapse');
+adb(`am start -n ${ID}/.MainActivity`);
+await nap(4);
+js = await page();
+check('and he brings the note when you open it', await until(js, "!!window.__t && __t.mode === 'home' && __t.items[0].kind === 'text' && !!__t.items[0].today"));
+await nap(12);
+shot('7-back');
+adb('input keyevent KEYCODE_BACK');
+await nap(2);
+check('back leaves the app', !adb('dumpsys activity activities').split('\n').find((l) => l.includes('ResumedActivity'))?.includes(ID));
+const crash = sh('adb logcat -d -b crash');
+check('nothing crashed', !crash.includes(ID), crash.slice(0, 800));
+console.log(sh('adb logcat -d').split('\n').filter((l) => /Capacitor\/Console|chromium.*ERROR/.test(l)).slice(-15).join('\n'));
+process.exit(failed ? 1 : 0);
