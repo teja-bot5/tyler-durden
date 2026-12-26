@@ -140,7 +140,7 @@ function telugu(w) {
       .map((o, i) => {
         const twin = (on[i + 1] && on[i + 1].c === o.c) || (on[i - 1] && on[i - 1].c === o.c);
         const alone = on.length === 1;
-        if (o.c === 0x24) return alone && !after ? 'th' : 't';
+        if (o.c === 0x24) return (alone && !after) || (on[i - 1] && on[i - 1].c === 0x24) ? 'th' : 't';
         if (o.c === 0x26) return twin ? 'd' : 'dh';
         if (o.c === 0x1a && on[i + 1] && on[i + 1].c === 0x1a) return 'c';
         if (o.c === 0x15 && on[i + 1] && on[i + 1].c === 0x37) return 'k';
