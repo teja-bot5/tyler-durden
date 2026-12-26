@@ -84,7 +84,7 @@ check('the voice comes back changed', await until(js, "document.querySelector('#
 shot('3-voice');
 /* a short spoken line, put in as if it had just been recorded: does listening work inside the app? */
 const heard = await js(`(async () => { const v = { ok: 1, env: [], youB: await (await fetch('test-voice.mp3')).blob() };
-  if (!v.youB.size) return 'no sample'; await __t.transcribe(v, 2, __t.decode); return __t.saying(v) + ' | ' + Math.round(v.took) + ' ms'; })()`);
+  if (!v.youB.size) return 'no sample'; await __t.transcribe(v, __t.decode); return v.tongue + ' | ' + __t.saying(v) + ' | ' + Math.round(v.took) + ' ms'; })()`);
 check('it writes down what was said', /raise|november/i.test(heard), heard);
 await tap('#a');
 await nap(3);

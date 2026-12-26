@@ -63,21 +63,23 @@ with sync_playwright() as p:
     page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='commit')
     page.wait_for_function('window.__t')
     bad = 0
-    for k, lang in enumerate(['te_in', 'hi_in', 'en_us']):
-        off = total = 0
+    for lang in ['te_in', 'hi_in', 'en_us']:
+        off = total = right = 0
         for n, (said, wav) in enumerate(clips(lang)):
             v = page.evaluate(
-                """async ([b, k]) => { const v = { ok: 1, env: [], youB: await (await fetch('data:audio/wav;base64,' + b)).blob() };
-                await __t.transcribe(v, k, __t.decode);
-                return { raw: v.raw, said: v.said, took: v.took, len: v.buf && v.buf.duration }; }""",
-                [base64.b64encode(wav).decode(), k])
+                """async (b) => { const v = { ok: 1, env: [], youB: await (await fetch('data:audio/wav;base64,' + b)).blob() };
+                await __t.transcribe(v, __t.decode);
+                return { raw: v.raw, all: v.all, said: v.said, took: v.took, len: v.buf && v.buf.duration }; }""",
+                base64.b64encode(wav).decode())
             heard = (v['raw'] or {}).get('text', '')
             if n == 0:
                 print(json.dumps(v['raw'], ensure_ascii=False)[:700])
+            right += v['raw'] is not None and v['raw']['language'] == lang[:2]
+            print('\n  sure ', [(m, l, s) for m, l, s, _ in v['all'] or []])
             off += distance(letters(said), letters(heard))
             total += len(letters(said))
             print(f"\n{v['len']:.1f}s of speech in {(v['took'] or 0) / 1000:.1f}s\n  said  {said}\n  heard {heard}\n  soap  {' '.join(w['w'] for w in v['said'] or [])}")
         wrong = off / total
-        print(f'\n== {lang}: {wrong:.0%} of letters wrong')
-        bad += wrong > 0.35
+        print(f'\n== {lang}: {wrong:.0%} of letters wrong, language right {right} of {CLIPS}')
+        bad += wrong > 0.35 or right < CLIPS - 1
     assert not bad

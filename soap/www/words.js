@@ -1,47 +1,58 @@
 /* From a recording to words: which language, when each word was said, and how to group them for the soap. */
 import { roman } from './roman.js';
-/* name, model file, and the language to force, if any. Every model also knows English. */
-export const TONGUE = [
-  ['Telugu', 'te', null],
-  ['Hindi', 'hi', null],
-  ['English', 'te', 'en'],
-];
-let ears = null,
-  earsFor = '',
-  asks = 0,
+/* Two listeners, one for each language. Both also know English, so together they cover whatever you speak. */
+const EARS = { te: null, hi: null };
+let asks = 0,
   rest = 0;
-const waits = new Map();
-function close() {
-  if (ears) ears.terminate();
-  ears = null;
-  waits.forEach((f) => f({ error: 'stopped' }));
-  waits.clear();
+function close(m) {
+  const e = EARS[m];
+  EARS[m] = null;
+  if (!e) return;
+  e.work.terminate();
+  e.waits.forEach((f) => f({ error: 'stopped' }));
 }
-export function listenTo(pcm, k) {
-  const [, model, lang] = TONGUE[k];
-  if (ears && earsFor !== model) close();
-  if (!ears) {
-    ears = new Worker('ears.js');
-    earsFor = model;
-    ears.onmessage = ({ data }) => {
-      const f = waits.get(data.id);
-      waits.delete(data.id);
+export function listenTo(pcm, model) {
+  let e = EARS[model];
+  if (!e) {
+    e = EARS[model] = { work: new Worker('ears.js'), waits: new Map() };
+    e.work.onmessage = ({ data }) => {
+      const f = e.waits.get(data.id);
+      e.waits.delete(data.id);
       if (f) f(data);
-      /* a minute of quiet and the model leaves the phone's memory */
+      /* a minute of quiet and the models leave the phone's memory */
       clearTimeout(rest);
-      if (!waits.size) rest = setTimeout(close, 60000);
+      rest = setTimeout(() => Object.keys(EARS).forEach((m) => EARS[m] && !EARS[m].waits.size && close(m)), 60000);
     };
-    ears.onerror = (e) => {
-      if (e.preventDefault) e.preventDefault();
-      close();
+    e.work.onerror = (x) => {
+      if (x.preventDefault) x.preventDefault();
+      close(model);
     };
   }
   clearTimeout(rest);
   return new Promise((ok) => {
     const id = ++asks;
-    waits.set(id, ok);
-    ears.postMessage({ id, model, lang, pcm }, [pcm.buffer]);
+    e.waits.set(id, ok);
+    e.work.postMessage({ id, model, pcm });
   });
+}
+/* how sure a listener is, long words counting for more */
+const sure = (r) => {
+  let a = 0,
+    n = 0;
+  for (const q of (r && r.words) || []) {
+    a += q.probability * q.word.length;
+    n += q.word.length;
+  }
+  return n ? a / n : 0;
+};
+/* both listen, and the surer one is right */
+export async function whichever(pcm) {
+  const L = await Promise.all(Object.keys(EARS).map(async (m) => ({ m, ...(await listenTo(pcm, m)) })));
+  const good = L.filter((q) => !q.error);
+  if (!good.length) throw new Error(L[0].error);
+  good.forEach((q) => (q.sure = sure(q.r)));
+  good.sort((a, b) => b.sure - a.sure);
+  return { ...good[0], all: good };
 }
 /* 16 kHz, one channel, loud enough */
 async function plain(buf) {
@@ -60,23 +71,41 @@ async function plain(buf) {
 const spread = (W, a, b) =>
   W.map((w, i) => ({ w, a: a + ((b - a) * i) / W.length, b: a + ((b - a) * (i + 1)) / W.length }));
 const list = (t) => roman(t).split(/\s+/).filter(Boolean);
+/* the model leaves the apostrophe out: "didn t" -> "didn't" */
+const TAILS = {
+  m: /^i$/,
+  t: /^(\w+n|ca|wo)$/,
+  re: /^(you|we|they|what)$/,
+  ll: /^(i|you|we|he|she|they|it)$/,
+  ve: /^(i|you|we|they)$/,
+  s: /^(it|that|let|he|she|what|who|there|here)$/,
+};
+function mend(W) {
+  const o = [];
+  W.forEach((q) => {
+    const l = o[o.length - 1];
+    if (l && TAILS[q.word] && TAILS[q.word].test(l.word))
+      o[o.length - 1] = { ...l, word: l.word + '’' + q.word, end: q.end };
+    else o.push(q);
+  });
+  return o;
+}
 /* fills in v.said. Gives up quietly when this device can't: the voice is what matters, the words are extra */
-export async function transcribe(v, k, decode) {
+export async function transcribe(v, decode) {
   const turn = (v.turn = (v.turn || 0) + 1);
   try {
     await v.ok;
     if (!v.buf) v.buf = await decode(v.youB);
     const len = v.buf.duration,
-      got = await listenTo(await plain(v.buf), k);
+      got = await whichever(await plain(v.buf));
     if (turn !== v.turn) return false;
-    if (got.error) throw new Error(got.error);
-    const W = got.r.words || [];
+    const W = mend(got.r.words || []);
     v.raw = got.r;
     v.took = got.ms;
+    v.tongue = got.r.language;
+    v.all = got.all.map((q) => [q.m, q.r.language, +q.sure.toFixed(3), q.r.text]);
     /* one word can become two ("office ki"), so its time is shared out */
-    v.said = W.length
-      ? W.flatMap((q) => spread(list(q.word ?? q.text ?? ''), q.start, q.end))
-      : spread(list(got.r.text || ''), 0, len);
+    v.said = W.length ? W.flatMap((q) => spread(list(q.word), q.start, q.end)) : spread(list(got.r.text || ''), 0, len);
     return true;
   } catch (e) {
     console.warn('words', e && e.message);

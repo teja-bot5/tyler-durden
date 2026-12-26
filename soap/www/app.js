@@ -2,7 +2,7 @@ import * as THREE from './three.module.min.js';
 import { teja } from './teja.js';
 import * as phone from './phone.js';
 import { roman } from './roman.js';
-import { TONGUE, transcribe, amend, saying, cuts, listenTo } from './words.js';
+import { transcribe, amend, saying, cuts, listenTo } from './words.js';
 const $ = (i) => document.getElementById(i),
   app = $('app'),
   calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -36,7 +36,7 @@ class Spring {
 /* ---------- sound and touch feedback ---------- */
 let AC;
 const ac = () => (AC = AC || new (window.AudioContext || webkitAudioContext)());
-const SET = { reach: 0, asked: 0, tone: 0, sound: 1, buzz: 1, quiet: 1, lang: 0 };
+const SET = { reach: 0, asked: 0, sound: 1, buzz: 1, quiet: 1 };
 const buzz = (n) => {
   if (SET.buzz)
     try {
@@ -679,6 +679,12 @@ function dock(s) {
     set(a, W * 0.42 + 10, W * 0.58 - 10, 1);
     set(m, W - 68, 68, 0);
   }
+  if (s === 'three') {
+    set(b, 0, W * 0.32, 1);
+    set($('fix'), W * 0.32 + 10, 58, 1);
+    set(a, W * 0.32 + 78, W * 0.68 - 78, 1);
+    set(m, W - 68, 68, 0);
+  } else set($('fix'), W * 0.32 + 10, 58, 0);
   if (s === 'none') {
     set(a, W * 0.2, W * 0.6, 0);
     set(b, 0, 60, 0);
@@ -713,8 +719,6 @@ const clean = () => {
   $('txt').classList.remove('on');
   $('txt').blur();
   $('opt').classList.remove('on');
-  $('ton').classList.remove('on');
-  $('lng').classList.remove('on');
   $('months').classList.remove('on');
   $('wheels').classList.remove('on');
 };
@@ -1278,12 +1282,8 @@ function mouth(buf) {
   return o;
 }
 /* his voice: your recording, lower and heavier, same words and same timing */
-const TN = ['Low', 'Rough', 'Far'],
-  TP = [
-    { r: 0.82, low: 6, dr: 1.6, wet: 0.1, g: 0 },
-    { r: 0.77, low: 7, dr: 5, wet: 0.12, g: 0.34 },
-    { r: 0.84, low: -2, dr: 2.4, wet: 0.42, g: 0, far: 1 },
-  ];
+/* far away, down a corridor. The only one he has. */
+const FAR = { r: 0.84, low: -2, dr: 2.4, wet: 0.42 };
 function slower(x, r) {
   const n = x.length,
     m = Math.floor(n / r),
@@ -1338,8 +1338,8 @@ async function squeeze(y, n, sr) {
   }
   return o.subarray(0, n);
 }
-async function tone(buf, k) {
-  const c = TP[k],
+async function tone(buf) {
+  const c = FAR,
     sr = buf.sampleRate,
     x = new Float32Array(buf.length);
   for (let q = 0; q < buf.numberOfChannels; q++) {
@@ -1369,42 +1369,26 @@ async function tone(buf, k) {
     out = O.createGain(),
     wet = O.createGain(),
     dry = O.createGain(),
-    cv = O.createConvolver(),
-    am = O.createGain();
+    cv = O.createConvolver();
   s.buffer = b;
   ws.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * c.dr) / Math.tanh(c.dr));
   ws.oversample = '2x';
   cp.threshold.value = -24;
   cp.ratio.value = 4;
-  am.gain.value = 1 - c.g * 0.5;
-  if (c.g) {
-    const l = O.createOscillator(),
-      lg = O.createGain();
-    l.frequency.value = 43;
-    lg.gain.value = c.g * 0.5;
-    l.connect(lg).connect(am.gain);
-    l.start();
-  }
-  const L = Math.round(sr * (c.far ? 0.8 : 0.32)),
+  const L = Math.round(sr * 0.8),
     ir = O.createBuffer(1, L, sr),
     d = ir.getChannelData(0);
   for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2);
   wet.gain.value = c.wet;
-  dry.gain.value = c.far ? 0.7 : 1;
+  dry.gain.value = 0.7;
   out.gain.value = 0.9;
   let n = s;
-  [
-    B('highpass', c.far ? 260 : 65),
-    B('lowshelf', 190, c.low),
-    B('peaking', 2900, c.far ? 5 : 3.5, 0.9),
-    B('lowpass', c.far ? 3600 : 9000),
-    am,
-    ws,
-    cp,
-  ].forEach((z) => {
-    n.connect(z);
-    n = z;
-  });
+  [B('highpass', 260), B('lowshelf', 190, c.low), B('peaking', 2900, 5, 0.9), B('lowpass', 3600), ws, cp].forEach(
+    (z) => {
+      n.connect(z);
+      n = z;
+    },
+  );
   n.connect(dry).connect(out);
   n.connect(cv);
   cv.buffer = ir;
@@ -1438,8 +1422,7 @@ async function tone(buf, k) {
   return new Blob([D], { type: 'audio/wav' });
 }
 async function cast(v) {
-  const k = SET.tone,
-    hb = await tone(v.buf, k),
+  const hb = await tone(v.buf),
     u = URL.createObjectURL(hb);
   v.himB = hb;
   if (v.him) {
@@ -1449,7 +1432,6 @@ async function cast(v) {
   }
   v.him = new Audio(u);
   AUS.add(v.him);
-  v.k = k;
 }
 const loud = () => {
   if (!mic) return 0;
@@ -1521,17 +1503,16 @@ function checkText() {
   head(
     v.him ? 'Now it’s him' : 'That’s you',
     s
-      ? '“' + (s.length > 60 ? s.slice(0, 58).trim() + '…' : s) + '”'
+      ? '“' + (s.length > 42 ? s.slice(0, 40).trim() + '…' : s) + '”'
       : v.busy
         ? 'Writing down what you said'
-        : 'Your voice, changed. Pick a tone.',
+        : 'Your voice, from far away.',
   );
 }
-const tongue = (k) => [...$('lng').children].slice(0, 3).forEach((b, i) => (b.className = i === k ? 'on' : ''));
 async function writeDown(v) {
   v.busy = true;
   checkText();
-  const ok = await transcribe(v, SET.lang, decode);
+  const ok = await transcribe(v, decode);
   if (!ok && v.said === undefined) return;
   v.busy = false;
   if (cur && cur.v === v && mode === 'check') {
@@ -1542,32 +1523,13 @@ async function writeDown(v) {
   const o = items.find((q) => q.v === v || q.ex.includes(v));
   if (o && v.said) save(o);
 }
-[...$('lng').children].slice(0, 3).forEach(
-  (b, i) =>
-    (b.onclick = () => {
-      if (mode !== 'check') return;
-      thud(400, 0.1, 0.06);
-      SET.lang = i;
-      settle();
-      tongue(i);
-      stop();
-      if (cur.v) {
-        cur.v.said = undefined;
-        writeDown(cur.v);
-      }
-    }),
-);
 function checked() {
   mode = 'check';
   clean();
   lift.to = 1;
   $('b').textContent = 'Again';
   $('a').textContent = 'Keep it';
-  dock('two');
-  $('ton').classList.add('on');
-  $('lng').classList.add('on');
-  seg(SET.tone);
-  tongue(SET.lang);
+  dock('three');
 }
 /* he heard it wrong: put it right by hand */
 $('fix').onclick = () => {
@@ -1620,7 +1582,6 @@ async function check() {
   }
   writeDown(v);
 }
-const seg = (k) => [...$('ton').children].forEach((b, i) => (b.className = i === k ? 'on' : ''));
 function hear(v) {
   stop();
   const a = v.him || v.you;
@@ -1628,20 +1589,6 @@ function hear(v) {
   a.currentTime = 0;
   a.play().catch(() => {});
 }
-[...$('ton').children].forEach(
-  (b, i) =>
-    (b.onclick = async () => {
-      SET.tone = i;
-      seg(i);
-      thud(400, 0.1, 0.06);
-      const v = cur.v;
-      stop();
-      await v.ok;
-      if (!v.buf) return;
-      await cast(v);
-      if (mode === 'check' && cur.v === v && SET.tone === i) hear(v);
-    }),
-);
 function live() {
   const w = roman(T1.value.trim()).split(/\s+/).filter(Boolean);
   cur.u.tA.value = cur.u.tB.value = w.length ? press(rows(w).slice(-4)) : NONE;
@@ -2143,22 +2090,6 @@ $('more').onclick = () => {
                   return true;
                 },
               ],
-              [
-                'You speak',
-                () => TONGUE[SET.lang][0],
-                () => {
-                  SET.lang = (SET.lang + 1) % 3;
-                  return true;
-                },
-              ],
-              [
-                'His tone',
-                () => TN[SET.tone],
-                () => {
-                  SET.tone = (SET.tone + 1) % 3;
-                  return true;
-                },
-              ],
             ].filter(Boolean),
           ),
         180,
@@ -2553,11 +2484,13 @@ function size() {
           : 'two'
         : ['when', 'write', 'fix', 'intro'].includes(mode)
           ? 'one'
-          : ['ask', 'check', 'excuse'].includes(mode)
-            ? 'two'
-            : ['rec', 'xrec', 'ready'].includes(mode)
-              ? 'rec'
-              : 'none',
+          : mode === 'check'
+            ? 'three'
+            : ['ask', 'excuse'].includes(mode)
+              ? 'two'
+              : ['rec', 'xrec', 'ready'].includes(mode)
+                ? 'rec'
+                : 'none',
   );
   A.classList.add(...look);
   if (mode === 'home') homeText();
