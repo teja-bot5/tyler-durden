@@ -529,6 +529,7 @@ let line = Promise.resolve();
 function save(o) {
   if (!o.kind) return;
   o.lost = false;
+  if (calls(o)) phone.alarm(bell(o));
   line = line
     .then(() => Promise.all([o.v, ...o.ex].map((v) => v && v.ok)))
     .then(() =>
@@ -563,19 +564,15 @@ function lose(o) {
   line = line.then(() => o.lost && phone.lose(o.id)).then(plan, () => {});
 }
 /* every bar he is holding for you, handed to the phone's own alarm */
+const calls = (o) => SET.reach && locked(o) && o.at > Date.now(),
+  bell = (o) => ({
+    id: o.id,
+    at: o.at,
+    title: 'You, ' + long(o.made),
+    body: 'You left yourself something.' + (o.v ? ' ' + size1(o.v) : ''),
+  });
 function plan() {
-  phone.wake(
-    SET.reach
-      ? items
-          .filter((o) => locked(o) && o.at > Date.now())
-          .map((o) => ({
-            id: o.id,
-            at: o.at,
-            title: 'You, ' + long(o.made),
-            body: 'You left yourself something.' + (o.v ? ' ' + size1(o.v) : ''),
-          }))
-      : [],
-  );
+  phone.wake(items.filter(calls).map(bell));
 }
 const settle = () => {
   phone.set('set', { ...SET }).then(plan, () => {});

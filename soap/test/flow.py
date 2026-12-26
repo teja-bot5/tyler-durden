@@ -95,6 +95,10 @@ with sync_playwright() as p:
         check('the stop key stays while recording', js("document.querySelector('#m').className") == 'hot stop')
         click('#m')
         page.wait_for_timeout(3000)
+        for _ in range(20):
+            if not js("document.querySelector('#top').innerText").startswith('One second'):
+                break
+            page.wait_for_timeout(500)
         go(0.5)
 
     load()

@@ -41,27 +41,30 @@ export async function ask() {
     return false;
   }
 }
-/* the phone always holds exactly the list we have: clear what is waiting, then set it again */
+const note = (n) => ({
+  id: n.id,
+  title: n.title,
+  body: n.body,
+  channelId: 'back',
+  smallIcon: 'ic_stat_tyler',
+  iconColor: '#2456FF',
+  schedule: { at: new Date(n.at), allowWhileIdle: true },
+  extra: { id: n.id },
+});
+/* Set the alarm the moment you hand something over. People close an app right after, so nothing may come before this. */
+export const alarm = (n) => {
+  if (LN) LN.schedule({ notifications: [note(n)] }).catch((e) => console.warn('alarm', e && e.message));
+};
+/* and then keep the phone's list the same as ours: drop what shouldn't be there, set the rest again under the same id */
 let job = Promise.resolve();
 export function wake(list) {
   if (LN)
     job = job
       .then(async () => {
-        const p = await LN.getPending();
-        if (p.notifications.length) await LN.cancel({ notifications: p.notifications.map((n) => ({ id: n.id })) });
-        if (list.length)
-          await LN.schedule({
-            notifications: list.map((n) => ({
-              id: n.id,
-              title: n.title,
-              body: n.body,
-              channelId: 'back',
-              smallIcon: 'ic_stat_tyler',
-              iconColor: '#2456FF',
-              schedule: { at: new Date(n.at), allowWhileIdle: true },
-              extra: { id: n.id },
-            })),
-          });
+        const p = await LN.getPending(),
+          old = p.notifications.filter((n) => !list.some((q) => q.id === n.id));
+        if (old.length) await LN.cancel({ notifications: old.map((n) => ({ id: n.id })) });
+        if (list.length) await LN.schedule({ notifications: list.map(note) });
       })
       .catch((e) => console.warn('wake', e && e.message));
   return job;
