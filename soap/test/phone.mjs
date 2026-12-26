@@ -126,4 +126,19 @@ check('back leaves the app', !front);
 const crash = sh('adb logcat -d -b crash');
 check('nothing crashed', !crash.includes(ID), crash.slice(0, 800));
 console.log(sh('adb logcat -d').split('\n').filter((l) => /Capacitor\/Console|chromium.*ERROR/.test(l)).slice(-15).join('\n'));
+
+/* the build people install: smaller, and with no debugging port, so look at it from outside */
+adb(`pm clear ${ID}`);
+adb('logcat -c');
+sh('adb install -r -g android/app/build/outputs/apk/release/app-release.apk');
+adb(`am start -n ${ID}/.MainActivity`);
+await nap(25);
+shot('8-release-hello');
+adb('input tap 270 1085');
+await nap(20);
+shot('9-release-home');
+const log = sh('adb logcat -d');
+check('the release build stays open', adb(`pidof ${ID} || true`).trim() !== '');
+check('its phone parts answer', /Registered channel|createNotificationChannel|channel.*back/i.test(adb(`dumpsys notification | grep -A40 ${ID} || true`)));
+check('it has no page errors', !/Uncaught|not implemented|FATAL EXCEPTION/.test(log), (log.match(/.*(Uncaught|not implemented|FATAL).*/g) || []).slice(0, 3).join(' | '));
 process.exit(failed ? 1 : 0);
