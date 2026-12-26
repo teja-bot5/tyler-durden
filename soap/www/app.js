@@ -1,6 +1,8 @@
 import * as THREE from './three.module.min.js';
 import { teja } from './teja.js';
 import * as phone from './phone.js';
+import { roman } from './roman.js';
+import { TONGUE, transcribe, amend, saying, cuts, listenTo } from './words.js';
 const $ = (i) => document.getElementById(i),
   app = $('app'),
   calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -34,7 +36,7 @@ class Spring {
 /* ---------- sound and touch feedback ---------- */
 let AC;
 const ac = () => (AC = AC || new (window.AudioContext || webkitAudioContext)());
-const SET = { reach: 0, asked: 0, tone: 0, sound: 1, buzz: 1, quiet: 1 };
+const SET = { reach: 0, asked: 0, tone: 0, sound: 1, buzz: 1, quiet: 1, lang: 0 };
 const buzz = (n) => {
   if (SET.buzz)
     try {
@@ -82,8 +84,12 @@ const rustle = (g = 0.06, f = 4200, l = 0.05) => {
       s.stop(t + l);
     } catch (e) {}
 };
+let away = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) leave();
+  if (document.hidden) {
+    leave();
+    away = Date.now();
+  } else if (away && Date.now() - away > 60000 && mode === 'home' && !$('sheet').classList.contains('on')) comeIn();
   if (AC) document.hidden ? AC.suspend() : AC.resume();
 });
 /* ---------- soap shape: a rounded bar solved in closed form ---------- */
@@ -507,14 +513,15 @@ const since = (o) => {
   return v + (n < 1 ? 'today' : n < 2 ? 'yesterday' : n + ' days ago');
 };
 const size1 = (v) => mmss(Math.max(1, Math.round(v.env.length / 30))),
-  name = (o) => (o.kind === 'text' ? o.text : 'Voice, ' + size1(o.v));
-const flat = (v) => v && { you: v.youB, him: v.himB, env: v.env, wave: v.wave, lip: v.lip },
+  name = (o) => (o.kind === 'text' ? o.text : saying(o.v) || 'Voice, ' + size1(o.v));
+const flat = (v) => v && { you: v.youB, him: v.himB, env: v.env, wave: v.wave, lip: v.lip, said: v.said },
   alive = (r) => {
     if (!r) return r;
     const v = {
       env: r.env,
       wave: r.wave,
       lip: r.lip,
+      said: r.said,
       youB: r.you,
       himB: r.him,
       you: new Audio(URL.createObjectURL(r.you)),
@@ -707,6 +714,7 @@ const clean = () => {
   $('txt').blur();
   $('opt').classList.remove('on');
   $('ton').classList.remove('on');
+  $('lng').classList.remove('on');
   $('months').classList.remove('on');
   $('wheels').classList.remove('on');
 };
@@ -881,7 +889,7 @@ const rows = (w) => {
   return L;
 };
 function sayer(text, note) {
-  const words = text.trim().split(/\s+/),
+  const words = roman(text.trim()).split(/\s+/),
     at = [];
   let t = 0.1;
   words.forEach((w) => {
@@ -924,7 +932,8 @@ function nextPart() {
     return;
   }
   $('who').classList.toggle('on', !ph.say);
-  cur.u.uW.value = ph.src ? 1 : 0;
+  cur.u.uW.value = ph.src && !saying(ph.src) ? 1 : 0;
+  cut = { v: null, g: -1, L: [] };
   const A = $('a');
   dock(ph.note ? 'one' : 'two');
   A.textContent = ph.note ? (cur.done || !cur.today ? 'Close' : 'I read it') : 'Pause';
@@ -1044,6 +1053,7 @@ function speakPart(dt) {
       else mo[0] = e * 0.8;
       lvl.to = e;
     } else lvl.to = 0;
+    follow(ph.src, a.currentTime, dt);
     if (a.ended) nextPart();
     return;
   }
@@ -1469,6 +1479,127 @@ function micTap() {
     wrap(v);
   }
 }
+/* ---------- his words, carved in: what you said, in English letters, at the moment you said it ---------- */
+const decode = async (b) => ac().decodeAudioData(await b.arrayBuffer());
+const texs = new Map();
+function carve(g) {
+  let t = texs.get(g);
+  if (!t) texs.set(g, (t = press(rows(g.w))));
+  return t;
+}
+function wipe() {
+  texs.forEach((t) => (cur && (cur.u.tA.value === t || cur.u.tB.value === t) ? 0 : t.dispose()));
+  texs.clear();
+}
+let cut = { v: null, g: -1, L: [] };
+/* called every frame while a voice plays */
+function follow(v, t, dt) {
+  if (cut.v !== v || cut.said !== v.said) {
+    wipe();
+    cut = { v, said: v.said, g: -1, L: cuts(v.said || []) };
+  }
+  const L = cut.L;
+  if (!L.length) return;
+  cur.u.uW.value = 0;
+  let g = -1;
+  while (g + 1 < L.length && t >= L[g + 1].a - 0.08) g++;
+  if (g !== cut.g) {
+    cut.g = g;
+    if (g >= 0) {
+      stamp(carve(L[g]));
+      beat(g);
+      /* cut the next one ahead of time, so the soap never stutters mid-word */
+      if (L[g + 1]) setTimeout(() => cut.L === L && carve(L[g + 1]), 90);
+    }
+  }
+  cur.u.uM.value = clamp(mixS.step(dt));
+}
+function checkText() {
+  const v = cur.v;
+  if (mode !== 'check' || !v) return;
+  const s = saying(v);
+  head(
+    v.him ? 'Now it’s him' : 'That’s you',
+    s
+      ? '“' + (s.length > 60 ? s.slice(0, 58).trim() + '…' : s) + '”'
+      : v.busy
+        ? 'Writing down what you said'
+        : 'Your voice, changed. Pick a tone.',
+  );
+}
+const tongue = (k) => [...$('lng').children].slice(0, 3).forEach((b, i) => (b.className = i === k ? 'on' : ''));
+async function writeDown(v) {
+  v.busy = true;
+  checkText();
+  const ok = await transcribe(v, SET.lang, decode);
+  if (!ok && v.said === undefined) return;
+  v.busy = false;
+  if (cur && cur.v === v && mode === 'check') {
+    checkText();
+    if (ok && saying(v)) hear(v);
+  }
+  /* wrapped before the words were ready: add them now */
+  const o = items.find((q) => q.v === v || q.ex.includes(v));
+  if (o && v.said) save(o);
+}
+[...$('lng').children].slice(0, 3).forEach(
+  (b, i) =>
+    (b.onclick = () => {
+      if (mode !== 'check') return;
+      thud(400, 0.1, 0.06);
+      SET.lang = i;
+      settle();
+      tongue(i);
+      stop();
+      if (cur.v) {
+        cur.v.said = undefined;
+        writeDown(cur.v);
+      }
+    }),
+);
+function checked() {
+  mode = 'check';
+  clean();
+  lift.to = 1;
+  $('b').textContent = 'Again';
+  $('a').textContent = 'Keep it';
+  dock('two');
+  $('ton').classList.add('on');
+  $('lng').classList.add('on');
+  seg(SET.tone);
+  tongue(SET.lang);
+}
+/* he heard it wrong: put it right by hand */
+$('fix').onclick = () => {
+  if (mode !== 'check') return;
+  stop();
+  mode = 'fix';
+  clean();
+  cur.u.uW.value = 0;
+  head('Fix the words', 'Only the writing. Your voice stays.');
+  field('What you said', 'Done');
+  T1.value = saying(cur.v);
+  $('a').classList.toggle('dim', !T1.value.trim());
+  live();
+};
+/* messages from before the words existed, or closed too early: read them when nothing else is going on */
+let catching = false;
+async function catchUp() {
+  if (catching) return;
+  catching = true;
+  for (const o of [...items])
+    for (const v of [o.v, ...o.ex])
+      if (v && v.youB && v.said === undefined && !v.busy) {
+        await new Promise((q) => (window.__rs || setTimeout)(q, 1500));
+        await writeDown(v);
+        v.buf = null;
+        if (!v.said) {
+          catching = false;
+          return;
+        }
+      }
+  catching = false;
+}
 async function check() {
   const o = cur,
     v = (o.v = mic.v);
@@ -1480,19 +1611,14 @@ async function check() {
   o.sc.v -= 3;
   lift.to = 1;
   head('One second', 'He’s learning your voice');
-  $('b').textContent = 'Again';
-  $('a').textContent = 'Keep it';
-  dock('two');
-  $('ton').classList.add('on');
-  seg(SET.tone);
+  checked();
   await v.ok;
   if (mode === 'check' && cur === o) {
-    head(
-      v.him ? 'Now it’s him' : 'That’s you',
-      v.him ? 'Your voice, changed. Pick a tone.' : 'He couldn’t change this one. Keep it, or try again.',
-    );
+    v.busy = true;
+    checkText();
     hear(v);
   }
+  writeDown(v);
 }
 const seg = (k) => [...$('ton').children].forEach((b, i) => (b.className = i === k ? 'on' : ''));
 function hear(v) {
@@ -1517,14 +1643,14 @@ function hear(v) {
     }),
 );
 function live() {
-  const w = T1.value.trim().split(/\s+/).filter(Boolean);
+  const w = roman(T1.value.trim()).split(/\s+/).filter(Boolean);
   cur.u.tA.value = cur.u.tB.value = w.length ? press(rows(w).slice(-4)) : NONE;
 }
 let lt = 0;
 T1.addEventListener('input', () => {
   clearTimeout(lt);
   lt = setTimeout(() => {
-    if (mode === 'write' || mode === 'excuse') {
+    if (['write', 'excuse', 'fix'].includes(mode)) {
       live();
       cur.sc.v -= 0.8;
       thud(420, 0.05, 0.04);
@@ -1761,6 +1887,7 @@ function wrap(v) {
   o.sub = '';
   if (wasAsk) {
     o.ex.push(v || T1.value.trim());
+    if (v) writeDown(v);
     const g = [7, 3, 1][Math.min(o.ex.length, 3) - 1],
       nx = [3, 1, 1][Math.min(o.ex.length, 3) - 1];
     o.by = day(g).getTime();
@@ -2017,6 +2144,14 @@ $('more').onclick = () => {
                 },
               ],
               [
+                'You speak',
+                () => TONGUE[SET.lang][0],
+                () => {
+                  SET.lang = (SET.lang + 1) % 3;
+                  return true;
+                },
+              ],
+              [
                 'His tone',
                 () => TN[SET.tone],
                 () => {
@@ -2149,6 +2284,16 @@ async function begin() {
   if (items.some((o) => locked(o) && o.at <= Date.now())) due();
   else if (o && o.today) push(o, 300);
   plan();
+  catchUp();
+}
+/* back after a while: the same arrival as opening the app */
+async function comeIn() {
+  free();
+  app.classList.add('opening');
+  await opening();
+  goHome();
+  if (items.some((o) => locked(o) && o.at <= Date.now())) due();
+  else if (items[0] && items[0].today) push(items[0], 200);
 }
 function intro() {
   mode = 'intro';
@@ -2158,6 +2303,11 @@ function intro() {
 }
 $('m').onclick = micTap;
 $('x').onclick = () => {
+  if (mode === 'fix') {
+    checked();
+    checkText();
+    return;
+  }
   stop();
   endMic();
   $('sheet').classList.remove('on');
@@ -2229,6 +2379,14 @@ $('a').onclick = () => {
   } else if (mode === 'ask') wash();
   else if (mode === 'check') {
     if (cur.v && cur.v.you && $('top').firstElementChild.textContent !== 'One second') when();
+  } else if (mode === 'fix') {
+    if (T1.value.trim()) {
+      amend(cur.v, T1.value);
+      cur.v.busy = false;
+      checked();
+      checkText();
+      hear(cur.v);
+    }
   } else if (mode === 'write') {
     if (T1.value.trim()) when();
   } else if (mode === 'excuse') {
@@ -2393,7 +2551,7 @@ function size() {
         ? ph && ph.note
           ? 'one'
           : 'two'
-        : ['when', 'write', 'intro'].includes(mode)
+        : ['when', 'write', 'fix', 'intro'].includes(mode)
           ? 'one'
           : ['ask', 'check', 'excuse'].includes(mode)
             ? 'two'
@@ -2432,6 +2590,11 @@ function tick(dt) {
   BS = 0.104 * HH * (1 + 0.03 * z);
   BY = -0.18 * HH;
   if (mode === 'open') film(dt);
+  if (mode === 'check' && cur.v) {
+    const p = cur.v.him || cur.v.you;
+    if (p && !p.paused) follow(cur.v, p.currentTime, dt);
+    else if (cut.v === cur.v && cut.L.length) cur.u.uM.value = clamp(mixS.step(dt));
+  }
   if (mode === 'play') {
     speakPart(dt);
     if (mode === 'play') clock();
@@ -2594,6 +2757,12 @@ document.fonts
         return mode;
       },
       dial,
+      roman,
+      transcribe,
+      decode,
+      saying,
+      comeIn,
+      catchUp,
       wheels,
       go: { focus, startPlay, ask, wash, record, write, when, excuse, wrap, setWay },
       cur: () => cur,

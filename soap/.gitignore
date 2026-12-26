@@ -4,3 +4,5 @@ www/me/*
 !www/me/README.md
 android/key.properties
 *.jks
+# 30 MB each, fetched by tools/get-ears.sh
+www/ear/*.cact

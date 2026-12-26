@@ -249,7 +249,7 @@ export function teja(scene) {
       G.T.value = calm ? 0 : T % 60;
       const { mode, tilt, asp, cam, bars } = s;
       G.asp.value = asp;
-      const want =
+      let want =
         {
           home: s.open ? 1 : s.empty ? 0.5 : 0.1,
           peel: 0.95,
@@ -258,7 +258,7 @@ export function teja(scene) {
           ask: 0.9,
           wash: 1,
           gone: 1,
-          ready: 0.62,
+          ready: 0.85,
           rec: 0.5,
           wrap: 0.62,
           intro: 0.05,
@@ -267,6 +267,8 @@ export function teja(scene) {
           check: 0.75,
           when: 0.85,
         }[mode] ?? 1;
+      /* nobody hands things over in the dark */
+      if (s.hb && mode !== 'open') want = 1.12;
       if (want > tgt + 0.35) fl = 0;
       tgt = want;
       fl += dt;

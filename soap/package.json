@@ -4,6 +4,7 @@
   "private": true,
   "description": "Leave yourself something. He brings it back when you've forgotten it.",
   "scripts": {
+    "ears": "sh tools/get-ears.sh",
     "sync": "cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js && cap sync android",
     "test": "python3 test/flow.py"
   },
