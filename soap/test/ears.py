@@ -8,6 +8,7 @@ import http.server
 import json
 import pathlib
 import re
+import tarfile
 import threading
 import unicodedata
 import urllib.request
@@ -15,7 +16,8 @@ import urllib.request
 from playwright.sync_api import sync_playwright
 
 WWW = pathlib.Path(__file__).parent.parent / 'www'
-API = 'https://datasets-server.huggingface.co/rows?dataset=google/fleurs&config={}&split=test&offset={}&length=6'
+HUB = 'https://huggingface.co/datasets/google/fleurs/resolve/main/data/{}/'
+CLIPS = 10
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -36,6 +38,21 @@ def distance(a, b):
     return row[-1]
 
 
+def clips(lang):
+    """The first few test clips. The archive is read as it arrives and dropped after that."""
+    tsv = urllib.request.urlopen(HUB.format(lang) + 'test.tsv').read().decode()
+    said = {r[1]: r[2] for r in (line.split('\t') for line in tsv.splitlines()) if len(r) > 2}
+    out = []
+    with urllib.request.urlopen(HUB.format(lang) + 'audio/test.tar.gz') as web, tarfile.open(fileobj=web, mode='r|gz') as tar:
+        for f in tar:
+            name = f.name.split('/')[-1]
+            if name in said:
+                out.append((said[name], tar.extractfile(f).read()))
+            if len(out) == CLIPS:
+                break
+    return out
+
+
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(WWW)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 with sync_playwright() as p:
@@ -47,18 +64,15 @@ with sync_playwright() as p:
     page.wait_for_function('window.__t')
     bad = 0
     for k, lang in enumerate(['te_in', 'hi_in', 'en_us']):
-        rows = json.load(urllib.request.urlopen(API.format(lang, 20)))['rows']
         off = total = 0
-        for r in rows:
-            wav = urllib.request.urlopen(r['row']['audio'][0]['src']).read()
-            said = r['row']['transcription']
+        for n, (said, wav) in enumerate(clips(lang)):
             v = page.evaluate(
                 """async ([b, k]) => { const v = { ok: 1, env: [], youB: await (await fetch('data:audio/wav;base64,' + b)).blob() };
                 await __t.transcribe(v, k, __t.decode);
                 return { raw: v.raw, said: v.said, took: v.took, len: v.buf && v.buf.duration }; }""",
                 [base64.b64encode(wav).decode(), k])
             heard = (v['raw'] or {}).get('text', '')
-            if r is rows[0]:
+            if n == 0:
                 print(json.dumps(v['raw'], ensure_ascii=False)[:700])
             off += distance(letters(said), letters(heard))
             total += len(letters(said))
