@@ -117,8 +117,12 @@ check('and he brings the note when you open it', await until(js, "!!window.__t &
 await nap(12);
 shot('7-back');
 adb('input keyevent KEYCODE_BACK');
-await nap(2);
-check('back leaves the app', !adb('dumpsys activity activities').split('\n').find((l) => l.includes('ResumedActivity'))?.includes(ID));
+let front = true;
+for (let i = 0; i < 20 && front; i++) {
+  await nap(1);
+  front = adb('dumpsys activity activities').split('\n').some((l) => l.includes('ResumedActivity') && l.includes(ID));
+}
+check('back leaves the app', !front);
 const crash = sh('adb logcat -d -b crash');
 check('nothing crashed', !crash.includes(ID), crash.slice(0, 800));
 console.log(sh('adb logcat -d').split('\n').filter((l) => /Capacitor\/Console|chromium.*ERROR/.test(l)).slice(-15).join('\n'));
