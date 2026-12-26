@@ -78,6 +78,7 @@ const top = () => js("document.querySelector('#top').innerText.replace(/\\s+/g, 
 await tap('#m');
 check('the microphone opens', await until(js, "__t.mode === 'rec'", 20), await top());
 await nap(6);
+shot('3-recording');
 await tap('#m');
 check('the voice comes back changed', await until(js, "document.querySelector('#top').innerText.startsWith('Now it')", 60), await top());
 shot('3-voice');

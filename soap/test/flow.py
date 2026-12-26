@@ -91,6 +91,8 @@ with sync_playwright() as p:
         for _ in range(9):
             page.wait_for_timeout(200)
             go(0.2)
+        js("window.dispatchEvent(new Event('resize'))")
+        check('the stop key stays while recording', js("document.querySelector('#m').className") == 'hot stop')
         click('#m')
         page.wait_for_timeout(3000)
         go(0.5)

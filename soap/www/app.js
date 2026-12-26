@@ -661,7 +661,7 @@ function dock(s) {
     set(a, W / 2 - 34, 68, 0);
     set(b, W / 2 + 46, 96, mode === 'ready');
     set(m, W / 2 - 34, 68, 1);
-    m.className = 'hot';
+    m.className = mode === 'rec' || mode === 'xrec' ? 'hot stop' : 'hot';
   }
   if (s === 'one') {
     set(a, 0, W, 1);
@@ -1227,6 +1227,7 @@ async function listen() {
   cur.u.tA.value = cur.u.tB.value = NONE;
   lift.to = 0;
   rc.start();
+  mic.t0 = performance.now();
   mode = from === 'excuse' ? 'xrec' : 'rec';
   rt = 0;
   dock('rec');
@@ -2384,6 +2385,8 @@ function size() {
   cam.aspect = w / h;
   cam.updateProjectionMatrix();
   bm.uniforms.H.value = h * R.getPixelRatio() * 2.15;
+  const A = $('a'),
+    look = ['dim', 'run'].filter((c) => A.classList.contains(c));
   dock(
     mode === 'home'
       ? 'home'
@@ -2395,10 +2398,11 @@ function size() {
           ? 'one'
           : ['ask', 'check', 'excuse'].includes(mode)
             ? 'two'
-            : mode === 'rec' || mode === 'ready'
+            : ['rec', 'xrec', 'ready'].includes(mode)
               ? 'rec'
               : 'none',
   );
+  A.classList.add(...look);
   if (mode === 'home') homeText();
 }
 function tick(dt) {
@@ -2440,13 +2444,15 @@ function tick(dt) {
     const E = mic.v.env,
       e = loud(),
       a = E.length;
-    rt += dt;
+    /* by the clock, not by frames: a slow phone draws fewer frames but the recording is just as long */
+    rt = window.__man ? rt + dt : (performance.now() - mic.t0) / 1000;
     for (let i = a; i <= Math.floor(rt * 30); i++) E[i] = e;
     lvl.to = e;
     const span = Math.max(20, rt) / 40,
       n = Math.min(39, Math.floor(rt / span));
-    if (span <= 0.5) wave[n] = Math.max(wave[n], clamp(e, 0.05, 1));
-    else if (E.length % 15 === 0)
+    if (span <= 0.5)
+      for (let k = n; k >= 0 && (k === n || !wave[k]); k--) wave[k] = Math.max(wave[k], clamp(e, 0.05, 1));
+    else if (Math.floor(E.length / 15) !== Math.floor(a / 15))
       for (let k = 0; k < 40; k++) {
         let m = 0;
         for (let i = Math.floor(k * span * 30); i < (k + 1) * span * 30 && i < E.length; i++) m = Math.max(m, E[i]);
