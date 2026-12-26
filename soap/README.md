@@ -4,7 +4,8 @@ Say something to your future self. He wraps it into a bar of soap, keeps it, and
 
 - **Your own voice.** The tone is changed on the phone (Low, Rough or Far), so any language works.
 - **Notes too.** Written ones are read, not spoken.
-- **Let him decide, pick a day, or just keep it.** If he decides, you only know the latest date.
+- **Let him decide, pick a time, or just keep it.** A picked time is exact to the minute, today or up to two years away. If he decides, you only know the latest date.
+- **Not sealed.** Open anything early. It still comes back when it was going to.
 - **Nothing leaves the phone.** No account, no server, no analytics. Messages live in the app's own storage, so uninstalling deletes them.
 
 ## How it is built
@@ -28,7 +29,7 @@ npm run sync
 cd android && ./gradlew assembleRelease
 ```
 
-In a browser: serve `www/` and open `/?app`. Without `?app` it is a demo that saves nothing.
+In a browser: serve `www/` and open it. Everything works there except notifications.
 
 ## Who stands behind the counter
 
@@ -45,5 +46,4 @@ GitHub Actions runs both on every push to this folder.
 
 - Android only.
 - `USE_EXACT_ALARM` keeps notifications on the minute. The Play Store allows it only for alarm and calendar apps, so take it out before publishing there.
-- The sample voice on the first bar is synthetic (Piper).
 - Fonts: Archivo, Gabarito and Noto Sans Telugu, all under the SIL Open Font License.

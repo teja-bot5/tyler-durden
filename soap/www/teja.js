@@ -19,23 +19,14 @@ class Sp {
     return this.x;
   }
 }
-const lips = (k, t, o) => {
-  const s = LIPS[k],
-    n = s.length / 6,
-    f = clamp(t * 50, 0, n - 1.001),
-    i = Math.floor(f),
-    r = f - i;
-  for (let c = 0; c < 3; c++) o[c] = mix(+s.substr(i * 6 + c * 2, 2), +s.substr(i * 6 + 6 + c * 2, 2), r) / 99;
-  const m = 1.4 * Math.max(1e-3, ...o),
-    g = m > 1 ? 1.4 / m : 1.4;
-  for (let c = 0; c < 3; c++) o[c] *= g;
-  return o;
-};
 const FULL = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy*2.,0.,1.);}';
 const N2 = `float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float f2(vec2 p){return n2(p)*.55+n2(p*2.1+3.)*.3+n2(p*4.3+7.)*.15;}`;
-const GRIP = [445, 972, 0.0667];
+/* He reaches by bending the whole picture around his hand, so arm, sleeve and shirt stay one piece. back() finds where a point came from. */
+const GRIP = [445, 972, 0.0667],
+  REACH = `float hold_(vec2 p){vec2 d=(p-vec2(445.,972.))/vec2(440.,p.y<972.?340.:520.);return 1.-smoothstep(.34,1.,length(d));}
+ vec2 back(vec2 P){vec2 p=P;for(int i=0;i<6;i++)p=P-hold_(p)*(g.xy+(p-vec2(445.,972.))*(g.z-1.));return p;}`;
 export const TUBE = 0.147,
   BACK = 0.612,
   EDGE = 0.868;
@@ -123,8 +114,10 @@ export function teja(scene) {
     br: { value: 0 },
     lean: { value: 0 },
   };
+  const Q = { g: { value: new THREE.Vector4(0, 0, 1, 0) } };
+  U.g = Q.g;
   const body = quad(
-    `varying vec2 u;uniform sampler2D A,F,M,P;uniform float hold;uniform vec2 look;uniform vec4 w;uniform float asp,lit,ang,bob,br,lean;
+    `varying vec2 u;uniform vec4 g;${REACH}uniform sampler2D A,F,M,P;uniform float hold;uniform vec2 look;uniform vec4 w;uniform float asp,lit,ang,bob,br,lean;
  const vec2 SZ=vec2(1080.,1440.);const vec4 B=vec4(380.,330.,400.,410.);
  vec2 tl(float i,vec2 q){return (vec2(mod(i,2.),floor(i*.5))+clamp(q,.004,.996))*.5;}
  vec2 mv(float i,vec2 q){vec2 a=tl(i,q);return (texture2D(M,vec2(a.x,1.-a.y)).rg-.5)*80.;}
@@ -132,6 +125,7 @@ export function teja(scene) {
  float el(vec2 p,vec2 c,vec2 r){return length((p-c)/r);}
  float bx(vec2 p,vec2 c,vec2 h){vec2 d=abs(p-c)-h+22.;return 1.-smoothstep(-2.,2.,length(max(d,0.))-22.);}
  void main(){float H=.462*(1.+lean*.035);vec2 p=(vec2((u.x-.5)*asp,1.-u.y)-vec2(-.0075,.156+lean*.004))/H*1440.+vec2(540.,0.);
+  if(hold>.5)p=back(p);
   if(p.x<2.||p.x>1078.||p.y<2.||p.y>1438.)discard;
   float d=el(p,vec2(558.,430.),vec2(300.,350.)),hm=1.-smoothstep(.80,1.20,d);
   vec2 pv=vec2(545.,760.),r=p-pv;float a=-ang*hm;p=pv+vec2(r.x*cos(a)-r.y*sin(a),r.x*sin(a)+r.y*cos(a));
@@ -178,30 +172,17 @@ export function teja(scene) {
   gl_FragColor=vec4(pow(o,vec3(.74)),1.);}`,
     -10,
   );
-  /* his forearm is a sheet of its own: the elbow stays, the hand goes where the bar goes */
-  const Q = { g: { value: new THREE.Vector4(0, 0, 1, 0) } },
-    ag = new THREE.PlaneGeometry(1, 1, 40, 40),
-    arm = (tx, o) => {
-      const m = new THREE.Mesh(
-        ag,
-        new THREE.ShaderMaterial({
-          uniforms: { ...G, g: Q.g, K: { value: tx }, br: U.br, lean: U.lean },
-          transparent: true,
-          depthTest: false,
-          depthWrite: false,
-          vertexShader: `varying vec2 u;varying float py;uniform vec4 g;uniform float asp,br,lean;void main(){u=uv;vec2 p=vec2(40.+uv.x*560.,860.+(1.-uv.y)*540.);vec2 E=vec2(120.,1330.),d=vec2(430.,985.)-E;float t=dot(p-E,d)/dot(d,d),w=smoothstep(.04,.86,t);
-   vec2 a=vec2(445.,972.),q=a+g.xy+(p-a)*mix(1.,g.z,.8);p=mix(p,q,w);py=p.y;p.y-=br*smoothstep(1300.,820.,p.y);float H=.462*(1.+lean*.035);vec2 s=(p-vec2(540.,0.))/1440.*H+vec2(-.0075,.156+lean*.004);gl_Position=vec4(s.x/asp*2.,1.-s.y*2.,0.,1.);}`,
-          fragmentShader: `varying vec2 u;varying float py;uniform sampler2D K;uniform float lit;void main(){vec4 t=texture2D(K,u);float dn=1.-.62*smoothstep(560.,1250.,py);gl_FragColor=vec4(t.rgb*(vec3(.97,1.,.93)*lit*1.12*max(dn,.52)+vec3(.075,.085,.095)),t.a);}`,
-        }),
-      );
-      m.renderOrder = o;
-      m.frustumCulled = false;
-      m.visible = false;
-      scene.add(m);
-      return m;
-    };
-  const a1 = arm(tex('teja-arm.webp', 1), -15),
-    a2 = arm(tex('teja-fingers.webp', 1), 50);
+  /* the same fingers again, this time in front of the bar */
+  const fingers = quad(
+    `varying vec2 u;uniform sampler2D K;uniform float asp,lit,br,lean;uniform vec4 g;${REACH}
+ void main(){float H=.462*(1.+lean*.035);vec2 p=(vec2((u.x-.5)*asp,1.-u.y)-vec2(-.0075,.156+lean*.004))/H*1440.+vec2(540.,0.);p=back(p);p.y+=br*smoothstep(1300.,820.,p.y);
+  vec2 q=(p-vec2(320.,940.))/vec2(300.,150.);if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)discard;vec4 t=texture2D(K,vec2(q.x,1.-q.y));float dn=1.-.62*smoothstep(560.,1250.,p.y);
+  gl_FragColor=vec4(t.rgb*(vec3(.97,1.,.93)*lit*1.12*dn+vec3(.075,.085,.095)),t.a);}`,
+    50,
+    { K: { value: tex('teja-fingers.webp') }, g: Q.g, br: U.br, lean: U.lean },
+    true,
+  );
+  fingers.visible = false;
   /* dust in the picture, same over everyone */
   quad(
     `varying vec2 u;uniform float asp,T,lit;${N2}void main(){vec2 p=(u-.5)*vec2(asp,1.);vec2 gp=floor(gl_FragCoord.xy)+floor(T*14.)*vec2(37.,17.);gp=floor(gp/1.35);float g=fract(52.9829189*fract(dot(mod(gp,997.),vec2(.06711056,.00583715)))+fract(sin(dot(mod(gp,613.),vec2(12.9898,78.233)))*43758.5453));float v=smoothstep(.32,.70,length(p*vec2(1.2,1.)));float ui=smoothstep(${1 - EDGE},${1.02 - EDGE},u.y)*(1.-smoothstep(.862,.885,u.y));gl_FragColor=vec4(vec3(g>.5?.85:0.)*(1.-v),abs(g-.5)*.135*(1.-v*.6)*ui+v*.42);}`,
@@ -215,6 +196,9 @@ export function teja(scene) {
     bw = new Sp(0, 70, 13),
     bb = new Sp(0, 120, 14),
     le = new Sp(0, 30, 10),
+    rx = new Sp(0, 90, 15),
+    ry = new Sp(0, 90, 15),
+    rz = new Sp(1, 90, 15),
     V = new THREE.Vector3(),
     W = [0, 0, 0],
     mo = [0, 0, 0];
@@ -234,6 +218,9 @@ export function teja(scene) {
   return {
     G,
     U,
+    get ready() {
+      return n > 4;
+    },
     get light() {
       return L;
     },
@@ -257,7 +244,7 @@ export function teja(scene) {
       bb.v -= 48;
     },
     tick(dt, s) {
-      if (n < 6) return;
+      if (n < 5) return;
       T += dt;
       G.T.value = calm ? 0 : T % 60;
       const { mode, tilt, asp, cam, bars } = s;
@@ -308,7 +295,10 @@ export function teja(scene) {
                   : fl < 0.38
                     ? 0.35
                     : 1;
-      L = mix(L, tgt * dip, 1 - Math.exp(-dt * (fl < 0.5 ? 38 : 9)));
+      L =
+        s.lamp >= 0
+          ? mix(L, s.lamp, 1 - Math.exp(-dt * 40))
+          : mix(L, tgt * dip, 1 - Math.exp(-dt * (fl < 0.5 ? 38 : 9)));
       G.lit.value = L;
       wet = mix(wet, mode === 'wash' || mode === 'gone' ? 1 : 0, 1 - Math.exp(-dt * 2.5));
       G.wet.value = wet;
@@ -333,20 +323,29 @@ export function teja(scene) {
       }
       U.hold.value = held;
       body.visible = !away;
-      a1.visible = a2.visible = !!held && !away;
-      if (held && s.hb) {
-        const q = s.hb.g;
-        V.set(q.position.x - 0.46 * q.scale.x, q.position.y + 1.4 * q.scale.y, q.position.z).project(cam);
-        const H = 0.462 * (1 + U.lean.value * 0.035),
-          ax = ((V.x * 0.5 * asp + 0.0075) / H) * 1440 + 540,
-          ay = ((0.5 - V.y * 0.5 - 0.156 - U.lean.value * 0.004) / H) * 1440;
-        V.set(q.position.x + q.scale.x, q.position.y, q.position.z).project(cam);
-        const x1 = V.x * 0.5 * asp;
-        V.set(q.position.x - q.scale.x, q.position.y, q.position.z).project(cam);
-        const hw = (x1 - V.x * 0.5 * asp) * 0.5;
+      if (held && s.hb && s.touch) {
+        const q = s.hb.g,
+          at = (x, y) => (
+            V.set(q.position.x + x * q.scale.x, q.position.y + y * q.scale.y, q.position.z).project(cam),
+            V
+          ),
+          H = 0.462 * (1 + U.lean.value * 0.035),
+          t = at(-0.33, 1.31),
+          ax = ((t.x * 0.5 * asp + 0.0075) / H) * 1440 + 540,
+          ay = ((0.5 - t.y * 0.5 - 0.156 - U.lean.value * 0.004) / H) * 1440,
+          hw = (at(1, 0).x - at(-1, 0).x) * 0.25 * asp;
         this.grip = [ax, ay, hw];
-        Q.g.value.set(ax - GRIP[0], ay - GRIP[1], hw / GRIP[2], 0);
+        rx.x = clamp(ax - GRIP[0], -60, 60);
+        ry.x = clamp(ay - GRIP[1], -60, 130);
+        rz.x = clamp(hw / GRIP[2] / (1 + U.lean.value * 0.035), 0.9, 1.25);
+        rx.v = ry.v = rz.v = 0;
+      } else {
+        rx.step(dt);
+        ry.step(dt);
+        rz.step(dt);
       }
+      Q.g.value.set(rx.x, ry.x, rz.x, 0);
+      fingers.visible = !!held && !away && !!s.touch;
       const f = mode === 'play' && s.playing,
         hand = Math.abs(tilt[0]) + Math.abs(tilt[1]) > 0.01;
       near = mix(near, hand ? 1 : 0, 1 - Math.exp(-dt * 6));
@@ -385,6 +384,12 @@ export function teja(scene) {
         G2 = 1;
         E = 1;
       }
+      if (mode === 'open') {
+        X = 0.1;
+        Y = s.rise > 0.05 ? 0 : 1.15;
+        A = s.rise > 0.05 ? 0 : 0.03;
+        E = 0.9 * s.rise;
+      }
       if (mode === 'write') {
         Y = 0.35;
         E = 0.6;
@@ -400,8 +405,7 @@ export function teja(scene) {
         Y = 0.04 + Math.sin(T * 1.9) * 0.1;
         A += Math.sin(T * 1.1) * 0.018;
         E = 0.5;
-        if (s.mo) for (let i = 0; i < 3; i++) mo[i] = s.mo[i];
-        else lips(s.who, s.at, mo);
+        for (let i = 0; i < 3; i++) mo[i] = s.mo[i];
       } else mo[0] = mo[1] = mo[2] = 0;
       if (shake < 1) {
         shake += dt * 1.15;

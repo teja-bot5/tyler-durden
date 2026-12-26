@@ -118,6 +118,19 @@
         margin-top: 1px;
         font-size: 16px;
       }
+      #top,
+      #dock {
+        transition: opacity 0.45s;
+      }
+      .opening #top,
+      .opening #dock,
+      .opening #more {
+        opacity: 0 !important;
+        pointer-events: none;
+      }
+      .opening.named #top {
+        opacity: 1 !important;
+      }
       #top.sw {
         animation: sw 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
       }
@@ -450,48 +463,93 @@
           0 2px 0 #9d998b;
         color: #111412;
       }
-      .two #months {
-        right: 44%;
-        padding: 0 calc(28% - 62px);
-      }
-      #hrs {
+      #wheels {
         position: absolute;
-        left: 56%;
-        right: 0;
-        bottom: calc(var(--bt) + 138px);
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        scrollbar-width: none;
-        padding: 0 calc(22% - 45px);
+        left: 20px;
+        right: 20px;
+        bottom: calc(var(--bt) + 144px);
         opacity: 0;
         pointer-events: none;
-        transition: opacity 0.3s;
-        touch-action: pan-x;
+        transition: opacity 0.25s;
       }
-      #hrs::-webkit-scrollbar {
-        display: none;
-      }
-      .two #hrs {
+      #wheels.on {
         opacity: 1;
         pointer-events: auto;
       }
-      .two #months,
-      .two #hrs {
-        -webkit-mask: linear-gradient(90deg, #0000 8%, #000 34%, #000 66%, #0000 92%);
-        mask: linear-gradient(90deg, #0000 8%, #000 34%, #000 66%, #0000 92%);
+      #jump {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        touch-action: pan-x;
+        margin: 0 -20px 10px;
+        padding: 0 20px;
       }
-      #hrs button {
-        flex: 0 0 90px;
-        height: 48px;
-        scroll-snap-align: center;
-        font-size: 22px;
+      #jump::-webkit-scrollbar,
+      #drum div::-webkit-scrollbar {
+        display: none;
+      }
+      #jump button {
+        flex: none;
+        height: 40px;
+        padding: 0 14px;
+        border-radius: 10px;
+        background: #2c302fee;
+        color: #e4e7df;
         font-weight: 600;
-        color: #a1a79f;
+        font-size: 15px;
       }
-      #hrs button.on {
-        color: #f6f4ef;
-        transform: scale(1.1);
+      #jump button:active {
+        background: #454b48;
+      }
+      #drum {
+        position: relative;
+        height: 132px;
+        border-radius: 14px;
+        background: #121514f2;
+        box-shadow:
+          inset 0 2px 5px #000,
+          0 1px 0 #ffffff1c;
+        display: grid;
+        grid-template-columns: 2.5fr 1fr 1fr 1.1fr;
+        padding: 0 8px;
+        overflow: hidden;
+      }
+      #drum::before {
+        content: '';
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        top: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: #353b38;
+      }
+      #drum div {
+        position: relative;
+        overflow-y: auto;
+        scroll-snap-type: y mandatory;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+        touch-action: pan-y;
+        padding: 44px 0;
+        -webkit-mask: linear-gradient(#0005, #000 36%, #000 64%, #0005);
+        mask: linear-gradient(#0005, #000 36%, #000 64%, #0005);
+      }
+      #drum button {
+        display: block;
+        width: 100%;
+        height: 44px;
+        scroll-snap-align: center;
+        font-size: 19px;
+        font-weight: 560;
+        font-variant-numeric: tabular-nums;
+        color: #a1a79f;
+        white-space: nowrap;
+      }
+      #drum button.on {
+        color: #fffef8;
+        font-weight: 680;
       }
       #more {
         position: absolute;
@@ -603,30 +661,6 @@
         padding: 0 16px;
         font-weight: 700;
       }
-      #note {
-        position: absolute;
-        left: 12px;
-        right: 12px;
-        top: calc(var(--tp) + 12px);
-        min-height: 72px;
-        border-radius: 18px;
-        background: #2c302f;
-        padding: 12px 16px;
-        text-align: left;
-        transform: translateY(-130%);
-        transition: transform 0.5s cubic-bezier(0.2, 1.1, 0.3, 1);
-        box-shadow: 0 12px 40px #000;
-      }
-      #note.on {
-        transform: none;
-      }
-      #note b {
-        display: block;
-        font-weight: 700;
-      }
-      #note span {
-        color: #c5cac2;
-      }
       @media (prefers-reduced-motion: reduce) {
         * {
           animation: none !important;
@@ -636,7 +670,7 @@
     </style>
   </head>
   <body>
-    <div id="app">
+    <div id="app" class="opening">
       <canvas id="gl"></canvas>
       <div id="top">
         <h1></h1>
@@ -669,10 +703,18 @@
         </svg>
       </button>
       <div id="months"></div>
-      <div id="hrs"></div>
+      <div id="wheels">
+        <div id="jump"></div>
+        <div id="drum">
+          <div id="wd" aria-label="Day"></div>
+          <div id="wh" aria-label="Hour"></div>
+          <div id="wm" aria-label="Minute"></div>
+          <div id="wp" aria-label="AM or PM"></div>
+        </div>
+      </div>
       <div id="ton" class="seg"><button>Low</button><button>Rough</button><button>Far</button></div>
       <div id="opt" class="seg">
-        <button>Let him decide</button><button>Pick a day</button><button>Just keep it</button>
+        <button>Let him decide</button><button>Pick a time</button><button>Just keep it</button>
       </div>
       <textarea id="txt" maxlength="1000" aria-label="Your message"></textarea>
       <button id="more" aria-label="More">
@@ -691,12 +733,10 @@
           ><i></i>
         </button>
       </div>
-      <button id="note"><b>You, 14 November</b><span>You left yourself something. 0:13</span></button>
       <div id="toast" role="status"><span>Thrown away</span><button>Undo</button></div>
       <div id="sheet"><div></div></div>
     </div>
     <script src="capacitor.js"></script>
-    <script src="env.js"></script>
     <script type="module" src="app.js"></script>
   </body>
 </html>

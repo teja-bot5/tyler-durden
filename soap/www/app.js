@@ -1,7 +1,6 @@
 import * as THREE from './three.module.min.js';
 import { teja } from './teja.js';
 import * as phone from './phone.js';
-const { APP } = phone;
 const $ = (i) => document.getElementById(i),
   app = $('app'),
   calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -440,7 +439,7 @@ const FULL = [
   'November',
   'December',
 ];
-const HUES = ['#1fae7a', '#55708a', '#2f9bff', '#d8cfb8'];
+const HUES = ['#2456ff', '#1fae7a', '#55708a', '#2f9bff', '#d8cfb8'];
 let hi = 0,
   seed = 1;
 const items = [],
@@ -480,6 +479,27 @@ const DAY = 864e5,
     const d = new Date(t);
     return d.getDate() + ' ' + FULL[d.getMonth()];
   };
+const HOUR = 36e5,
+  clk = (t) => {
+    const d = new Date(t),
+      h = d.getHours();
+    return (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
+  },
+  /* Today, Tomorrow, or the date. The year only when it isn't this one. */
+  dayName = (t) => {
+    const n = Math.round((mid(t) - mid(Date.now())) / DAY),
+      y = new Date(t).getFullYear();
+    return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : long(t) + (y !== new Date().getFullYear() ? ' ' + y : '');
+  },
+  left = (t) => {
+    const m = Math.max(1, Math.ceil((t - Date.now()) / 6e4)),
+      s = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+    if (m < 60) return s(m, 'minute');
+    if (m < 1440) return s(Math.floor(m / 60), 'hour') + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+    return s(Math.round((mid(t) - mid(Date.now())) / DAY), 'day');
+  },
+  /* what the counter says about a bar that is still waiting */
+  title = (o) => (o.pick ? dayName(o.at) : o.by ? 'By ' + dayName(o.by).replace(/^T/, 't') : o.full);
 let nid = 1;
 const since = (o) => {
   const n = Math.round((mid(Date.now()) - mid(o.made)) / DAY),
@@ -487,13 +507,14 @@ const since = (o) => {
   return v + (n < 1 ? 'today' : n < 2 ? 'yesterday' : n + ' days ago');
 };
 const size1 = (v) => mmss(Math.max(1, Math.round(v.env.length / 30))),
-  name = (o) => (o.kind === 'text' ? o.text : o.kind === 'demo' ? 'Voice, 0:13' : 'Voice, ' + size1(o.v));
-const flat = (v) => v && { you: v.youB, him: v.himB, env: v.env, wave: v.wave },
+  name = (o) => (o.kind === 'text' ? o.text : 'Voice, ' + size1(o.v));
+const flat = (v) => v && { you: v.youB, him: v.himB, env: v.env, wave: v.wave, lip: v.lip },
   alive = (r) => {
     if (!r) return r;
     const v = {
       env: r.env,
       wave: r.wave,
+      lip: r.lip,
       youB: r.you,
       himB: r.him,
       you: new Audio(URL.createObjectURL(r.you)),
@@ -506,7 +527,7 @@ const flat = (v) => v && { you: v.youB, him: v.himB, env: v.env, wave: v.wave },
   };
 let line = Promise.resolve();
 function save(o) {
-  if (!APP || !o.kind) return;
+  if (!o.kind) return;
   o.lost = false;
   line = line
     .then(() => Promise.all([o.v, ...o.ex].map((v) => v && v.ok)))
@@ -524,6 +545,8 @@ function save(o) {
             at: o.at,
             ord: o.ord,
             full: o.full,
+            pick: o.pick,
+            by: o.by,
             sub: o.sub,
             ago: o.ago,
             lab: o.lab,
@@ -537,26 +560,25 @@ function save(o) {
 }
 function lose(o) {
   o.lost = true;
-  if (APP) line = line.then(() => o.lost && phone.lose(o.id)).then(plan, () => {});
+  line = line.then(() => o.lost && phone.lose(o.id)).then(plan, () => {});
 }
 /* every bar he is holding for you, handed to the phone's own alarm */
 function plan() {
-  if (APP)
-    phone.wake(
-      SET.reach
-        ? items
-            .filter((o) => locked(o) && o.at > Date.now())
-            .map((o) => ({
-              id: o.id,
-              at: o.at,
-              title: 'You, ' + long(o.made),
-              body: 'You left yourself something.' + (o.v ? ' ' + size1(o.v) : ''),
-            }))
-        : [],
-    );
+  phone.wake(
+    SET.reach
+      ? items
+          .filter((o) => locked(o) && o.at > Date.now())
+          .map((o) => ({
+            id: o.id,
+            at: o.at,
+            title: 'You, ' + long(o.made),
+            body: 'You left yourself something.' + (o.v ? ' ' + size1(o.v) : ''),
+          }))
+      : [],
+  );
 }
 const settle = () => {
-  if (APP) phone.set('set', { ...SET }).then(plan, () => {});
+  phone.set('set', { ...SET }).then(plan, () => {});
 };
 function arrive(o) {
   o.today = true;
@@ -590,7 +612,7 @@ const pos = new Spring(0, 130, 19),
   GAP = 2.62;
 let sel = 0,
   cur,
-  mode = 'home',
+  mode = 'boot',
   T = 0,
   dones = [];
 /* ---------- words on screen ---------- */
@@ -598,6 +620,10 @@ function head(h, p) {
   const t = $('top');
   if (t.dataset.k === h + p) return;
   t.dataset.k = h + p;
+  if (t.firstElementChild.textContent === h) {
+    t.lastElementChild.textContent = p;
+    return;
+  }
   t.firstElementChild.textContent = h;
   t.lastElementChild.textContent = p;
   t.classList.remove('sw');
@@ -622,7 +648,7 @@ function dock(s) {
   if (s !== 'home') delete a.dataset.i;
   if (s === 'home') {
     const o = items[sel],
-      op = o && !locked(o);
+      op = !!o;
     set(a, 0, op ? W - 134 : W, 1);
     set(b, W - 126, 58, op);
     if (op) b.innerHTML = PEN;
@@ -658,11 +684,11 @@ const near = () => clamp(Math.round(pos.to), 0, items.length - 1);
 function homeText() {
   const o = items[sel],
     A = $('a');
-  A.textContent = !o || locked(o) ? 'Leave him something' : 'Unwrap';
-  A.dataset.i = !o || locked(o) ? 'new' : 'soap';
+  A.textContent = !o ? 'Leave him something' : locked(o) ? 'Open early' : 'Unwrap';
+  A.dataset.i = o ? 'soap' : 'new';
   if (o) A.style.setProperty('--hue', o.hue);
   if (!o) {
-    head('All clean', 'Nothing left to do.');
+    head('All clean', 'Nothing waiting for you.');
     return;
   }
   if (!locked(o))
@@ -670,7 +696,11 @@ function homeText() {
       o.keep && !o.today ? 'Kept' : o.ex.length ? 'He’s back. Again' : 'He’s back',
       o.keep && !o.today ? 'Yours. Open it any time.' : o.ago || (o.made ? since(o) : 'You asked for this'),
     );
-  else head(o.full, o.sub || 'Some day before that. He won’t say which.');
+  else
+    head(
+      title(o),
+      o.pick ? 'At ' + clk(o.at) + ', in ' + left(o.at) : o.sub || 'Any time before that. He won’t say when.',
+    );
 }
 const clean = () => {
   $('toast').classList.remove('on');
@@ -679,7 +709,7 @@ const clean = () => {
   $('opt').classList.remove('on');
   $('ton').classList.remove('on');
   $('months').classList.remove('on');
-  app.classList.remove('two');
+  $('wheels').classList.remove('on');
 };
 const drop = (o) => {
   const i = items.indexOf(o);
@@ -691,7 +721,7 @@ const later = (f, t) => setTimeout(f, t),
 /* he holds a bar out, the tube blinks, and it is already sliding to you. Taking one back is the same thing in reverse */
 const free = () => {
     hb = null;
-    shove = 0;
+    shove = touch = going = 0;
     he.hold(0, true);
   },
   slide = (o, to) => {
@@ -700,9 +730,14 @@ const free = () => {
     o.bk.to = to;
     buzz([8, 40, 8]);
   };
-let shove = 0;
+let shove = 0,
+  touch = 0,
+  going = 0;
+/* He leans in and pushes it half way with his hand on it. Then he lets go and it slides the rest. */
 function push(o, wait = 0) {
   hb = o;
+  touch = 1;
+  going = 0;
   o.bk.set(1);
   o.ry.set(0);
   o.rx.set(0);
@@ -711,47 +746,81 @@ function push(o, wait = 0) {
     later(() => {
       if (hb === o) f();
     }, wait + t);
+  go(() => (shove = 1), 320);
   go(() => {
-    shove = 1;
-  }, 420);
-  go(() => slide(o, 0), 700);
+    going = 1;
+    o.bk.k = 20;
+    o.bk.d = 7.5;
+    o.bk.to = 0.3;
+    buzz([8, 40, 8]);
+    rustle(0.07, 900, 0.3);
+  }, 520);
+}
+/* called every frame while he pushes */
+function letGo() {
+  const o = hb;
+  if (going !== 1 || !o || o.bk.x > 0.56) return;
+  going = 2;
+  touch = 0;
+  shove = 0;
+  o.bk.k = 30;
+  o.bk.d = 9.5;
+  o.bk.to = 0;
+  const go = (f, t) =>
+    later(() => {
+      if (hb === o) f();
+    }, t);
   go(() => {
     thud(85, 0.4, 0.22);
     buzz(22);
-    o.sc.v -= 1.6;
-  }, 1420);
-  go(() => {
-    shove = 0;
-    he.hold(0);
-  }, 1720);
+  }, 420);
+  go(() => he.hold(0), 380);
   go(() => {
     hb = null;
-  }, 1950);
+    going = 0;
+  }, 760);
 }
+/* You send it over, he stops it with his hand and pulls it in. */
 function take(o, done) {
   hb = o;
+  touch = 0;
+  going = 0;
   o.bk.set(0);
   o.ry.set(0);
   o.rx.set(0);
   he.hold(1);
-  later(() => {
+  const go = (f, t) =>
+    later(() => {
+      if (hb === o) f();
+    }, t);
+  go(() => {
+    slide(o, 0.58);
+    o.bk.d = 10.5;
+  }, 180);
+  go(() => {
+    touch = 1;
     shove = 1;
-  }, 150);
-  later(() => {
     thud(110, 0.25, 0.14);
     o.sc.v -= 1;
-  }, 420);
-  later(() => {
+  }, 900);
+  go(() => {
     shove = 0;
-    slide(o, 1);
-  }, 700);
-  later(() => he.hold(0), 1900);
+    o.bk.k = 26;
+    o.bk.d = 9.5;
+    o.bk.to = 1;
+  }, 1120);
+  go(() => he.hold(0), 1950);
   later(() => {
-    hb = null;
+    if (hb === o) {
+      touch = 0;
+      hb = null;
+    }
     done();
-  }, 2090);
+  }, 2150);
 }
 function goHome() {
+  /* closed while he was still pushing it over: his hand must not wait for a bar that is gone */
+  if (hb && !items.includes(hb)) free();
   items.forEach((o) => {
     if (o !== hb) {
       o.bk.k = 34;
@@ -778,7 +847,6 @@ function focus() {
   cur.bk.to = 0;
   mode = 'peel';
   $('more').classList.remove('on');
-  $('note').classList.remove('on');
   zoom.to = 1;
   cur.peel.to = 0.17;
   cur.peel.k = 70;
@@ -796,30 +864,8 @@ function peeled() {
   setTimeout(startPlay, 520);
 }
 /* ---------- playback: he talks, the words press in ---------- */
-const him = new Audio('him.mp3'),
-  you = new Audio('you.mp3');
-him.preload = you.preload = 'auto';
-const RT = 12.24 / 13.068;
 let voice = 0,
-  pt = 0,
-  playing = false,
-  cue = -1,
-  flip = 0;
-const CUE = [
-  [0, ['OKAY']],
-  [1.17, ['I’M', 'ASKING']],
-  [1.82, ['FOR', 'THE', 'RAISE']],
-  [2.48, ['IN', 'NOVEMBER']],
-  [3.85, ['NOT', 'AFTER', 'DIWALI']],
-  [5.34, ['NOT', 'WHEN', 'THINGS', 'CALM', 'DOWN']],
-  [7.38, ['NO', 'VEM', 'BER']],
-  [8.79, ['IF YOU’RE', 'HEARING', 'THIS']],
-  [10.13, ['AND', 'YOU', 'DIDN’T', 'DO IT']],
-  [11.72, ['YOU', 'GOT']],
-  [12.1, ['SCARED']],
-];
-let CT;
-const aud = () => (voice ? you : him);
+  playing = false;
 /* what he plays: last time's excuse first, then the message. A recording is your own voice with the tone changed, so any language works. A note is read, not spoken. */
 let Q = [],
   ph = null;
@@ -862,9 +908,9 @@ function startPlay() {
   $('b').textContent = 'Again';
   const o = cur;
   Q = [];
-  const e = o.done ? null : o.ex[o.ex.length - 1];
+  const e = o.done || !o.today ? null : o.ex[o.ex.length - 1];
   if (e) Q.push(sayer('Last time you said:'), typeof e === 'string' ? sayer(e) : { src: e });
-  Q.push(o.kind === 'demo' ? { demo: 1 } : o.kind === 'voice' ? { src: o.v } : sayer(o.text, 1));
+  Q.push(o.kind === 'voice' ? { src: o.v } : sayer(o.text, 1));
   nextPart();
 }
 function nextPart() {
@@ -872,19 +918,17 @@ function nextPart() {
   if (!ph) {
     stop();
     if (cur.done) shut();
-    else if (cur.keep && !cur.today) {
+    else if (!cur.today) {
       rewrap(cur);
       goHome();
     } else ask();
     return;
   }
-  pt = 0;
-  cue = -1;
   $('who').classList.toggle('on', !ph.say);
   cur.u.uW.value = ph.src ? 1 : 0;
   const A = $('a');
   dock(ph.note ? 'one' : 'two');
-  A.textContent = ph.note ? (cur.done ? 'Close' : 'I read it') : 'Pause';
+  A.textContent = ph.note ? (cur.done || !cur.today ? 'Close' : 'I read it') : 'Pause';
   A.classList.toggle('run', !ph.note);
   clock();
   if (ph.src) {
@@ -910,18 +954,10 @@ function resume() {
       b = a === ph.src.you ? ph.src.him : ph.src.you;
     if (b && b.currentTime && !b.ended) a.currentTime = b.currentTime;
     a.play().catch(() => {});
-    return;
   }
-  const a = aud();
-  try {
-    a.currentTime = Math.min(pt * (voice ? RT : 1), 12);
-  } catch (e) {}
-  a.play().catch(() => {});
 }
 function stop() {
   playing = false;
-  him.pause();
-  you.pause();
   AUS.forEach((a) => a.pause());
 }
 function clock() {
@@ -929,10 +965,7 @@ function clock() {
   if (!A.classList.contains('run') || !ph) return;
   let t = 0,
     d = 0;
-  if (ph.demo) {
-    t = pt;
-    d = 13.03;
-  } else if (ph.src) {
+  if (ph.src) {
     const a = vo(ph.src);
     t = a.currentTime;
     d = (isFinite(a.duration) && a.duration) || ph.src.env.length / 30;
@@ -952,11 +985,7 @@ function clock() {
 }
 function again() {
   stop();
-  if (ph.demo) {
-    pt = 0;
-    cue = -1;
-    him.currentTime = you.currentTime = 0;
-  } else if (ph.src) [ph.src.you, ph.src.him].forEach((a) => a && (a.currentTime = 0));
+  if (ph.src) [ph.src.you, ph.src.him].forEach((a) => a && (a.currentTime = 0));
   else {
     ph.t = 0;
     ph.g = -1;
@@ -1005,16 +1034,15 @@ function beat(k) {
   he.hit(k);
 }
 function speakPart(dt) {
-  if (ph.demo) return speak(dt);
   mo[0] = mo[1] = mo[2] = 0;
   if (ph.src) {
     const a = vo(ph.src);
     if (playing) {
       const e = ph.src.env[Math.floor(a.currentTime * 30)] || 0,
-        f = Math.floor(a.currentTime * 7);
-      mo[0] = e * (f % 3 ? 0.9 : 0.4);
-      mo[1] = f % 3 === 1 ? e * 0.5 : 0;
-      mo[2] = f % 3 === 0 ? e * 0.6 : 0;
+        L = ph.src.lip,
+        i = Math.floor((a.currentTime + 0.03) * 50) * 3;
+      if (L) for (let c = 0; c < 3; c++) mo[c] = (L[i + c] || 0) / 255;
+      else mo[0] = e * 0.8;
       lvl.to = e;
     } else lvl.to = 0;
     if (a.ended) nextPart();
@@ -1054,58 +1082,6 @@ function speakPart(dt) {
       if (w) resume();
     }),
 );
-const unlock = () =>
-  [him, you].forEach((a) => {
-    if (a.ok) return;
-    a.ok = 1;
-    a.muted = true;
-    const p = a.play();
-    p &&
-      p
-        .then(() => {
-          if (!(playing && aud() === a)) {
-            a.pause();
-            a.currentTime = 0;
-          }
-          a.muted = false;
-        })
-        .catch(() => {
-          a.ok = 0;
-          a.muted = false;
-        });
-  });
-function speak(dt) {
-  const a = aud(),
-    real = a.currentTime / (voice ? RT : 1);
-  if (playing) {
-    pt += dt;
-    if (!a.paused && !a.muted && a.currentTime > 0) pt = Math.abs(real - pt) > 0.09 ? real : mix(pt, real, 0.18);
-  }
-  let k = -1;
-  CUE.forEach((q, i) => {
-    if (pt >= q[0]) k = i;
-  });
-  if (k !== cue && k >= 0) {
-    cue = k;
-    const u = cur.u;
-    u.tA.value = u.tB.value;
-    u.tB.value = CT[k];
-    mixS.set(0);
-    mixS.to = 1;
-    cur.sc.v -= 1.5;
-    cur.rx.v += (k % 2 ? 1 : -1) * 0.9;
-    cur.ry.v += ((k % 3) - 1) * 1.3;
-    buzz(12);
-    he.hit(k);
-  }
-  cur.u.uM.value = clamp(mixS.step(dt));
-  lvl.to = playing ? ENV[Math.floor(pt * 30)] || 0 : 0;
-  if (pt >= 13.03) {
-    him.pause();
-    you.pause();
-    nextPart();
-  }
-}
 function ask() {
   mode = 'ask';
   clean();
@@ -1113,14 +1089,13 @@ function ask() {
   cur.u.uW.value = 0;
   $('who').classList.remove('on');
   $('top').style.opacity = 1;
-  const dm = cur.kind === 'demo';
-  head(dm ? 'So. Did you ask?' : 'So. Did you do it?', 'Tap the soap to hear it again');
+  head('So. Did you do it?', 'Tap the soap to hear it again');
   $('a').textContent = 'I did it';
   $('b').textContent = 'Not yet';
   dock('two');
   const u = cur.u;
   u.tA.value = u.tB.value;
-  u.tB.value = press(dm ? ['DID', 'YOU', 'ASK?'] : ['DID', 'YOU', 'DO IT?']);
+  u.tB.value = press(['DID', 'YOU', 'DO IT?']);
   mixS.set(0);
   mixS.to = 1;
 }
@@ -1160,7 +1135,6 @@ let rt = 0,
   mic = null;
 const T1 = $('txt'),
   M = $('months'),
-  H = $('hrs'),
   NEW = ['ready', 'rec', 'write', 'check', 'when'];
 const day = (n) => {
     const d = new Date();
@@ -1168,19 +1142,21 @@ const day = (n) => {
     return d;
   },
   D3 = (d) => [String(d.getDate()), FULL[d.getMonth()].slice(0, 3).toUpperCase()];
-function record() {
+function record(handed) {
   const o = make({ hue: HUES[hi++ % HUES.length], words: null, ex: [] });
   o.paper.visible = false;
-  o.sy.set(-4.5);
-  o.sy.to = 0;
-  o.ry.set(-2);
-  o.ry.to = 0;
   cur = o;
   $('more').classList.remove('on');
-  $('note').classList.remove('on');
   free();
   zoom.to = 1;
-  thud(200, 0.15);
+  if (handed && !calm) push(o);
+  else {
+    o.sy.set(-4.5);
+    o.sy.to = 0;
+    o.ry.set(-2);
+    o.ry.to = 0;
+    thud(200, 0.15);
+  }
   ready();
 }
 function ready() {
@@ -1199,6 +1175,10 @@ let asking = false;
 async function listen() {
   if (asking || mic) return;
   asking = true;
+  if (hb) {
+    free();
+    cur.bk.to = 0;
+  }
   const from = mode,
     who = cur;
   let st;
@@ -1218,6 +1198,7 @@ async function listen() {
   }
   const c = ac(),
     an = c.createAnalyser();
+  if (c.state === 'suspended') c.resume();
   an.fftSize = 1024;
   c.createMediaStreamSource(st).connect(an);
   const rc = new MediaRecorder(st),
@@ -1234,6 +1215,7 @@ async function listen() {
       AUS.add(v.you);
       try {
         v.buf = await ac().decodeAudioData(await bl.arrayBuffer());
+        v.lip = mouth(v.buf);
         await cast(v);
       } catch (e) {}
       res(v);
@@ -1251,6 +1233,39 @@ async function listen() {
   $('m').classList.add('stop');
   head('Go on, say it', 'Any language. It stays your voice.');
   thud(160, 0.3);
+}
+/* What his mouth does, 50 times a second: open, wide, round. Loudness opens it. Hiss (s, ee) pulls it wide, dull sound (o, oo, m) rounds it. */
+function mouth(buf) {
+  const x = buf.getChannelData(0),
+    h = Math.round(buf.sampleRate / 50),
+    n = Math.ceil(x.length / h),
+    E = [],
+    Z = [];
+  for (let i = 0; i < n; i++) {
+    let e = 1e-9,
+      d = 0;
+    for (let k = i * h + 1; k < Math.min(x.length, (i + 1) * h); k++) {
+      e += x[k] * x[k];
+      d += (x[k] - x[k - 1]) ** 2;
+    }
+    E.push(Math.sqrt(e / h));
+    Z.push(Math.sqrt(d / e));
+  }
+  const top = [...E].sort((a, b) => a - b)[Math.floor(n * 0.93)] || 1,
+    vz = Z.filter((_, i) => E[i] > top * 0.15).sort((a, b) => a - b),
+    lo = vz[Math.floor(vz.length * 0.15)] || 0,
+    hi = vz[Math.floor(vz.length * 0.85)] || 1,
+    o = new Uint8Array(n * 3);
+  E.forEach((e, i) => {
+    const v = clamp((e / top - 0.1) * 1.2),
+      t = clamp((Z[i] - lo) / (hi - lo || 1)),
+      w = clamp((t - 0.55) / 0.45),
+      r = clamp((0.4 - t) / 0.4);
+    o[i * 3] = v * (1 - Math.max(w, r) * 0.7) * 255;
+    o[i * 3 + 1] = v * w * 0.8 * 255;
+    o[i * 3 + 2] = v * r * 0.8 * 255;
+  });
+  return o;
 }
 /* his voice: your recording, lower and heavier, same words and same timing */
 const TN = ['Low', 'Rough', 'Far'],
@@ -1473,8 +1488,8 @@ async function check() {
   await v.ok;
   if (mode === 'check' && cur === o) {
     head(
-      v.him ? 'Now it’s him' : 'Didn’t catch that',
-      v.him ? 'Your voice, changed. Pick a tone.' : 'Tap Again and say it once more.',
+      v.him ? 'Now it’s him' : 'That’s you',
+      v.him ? 'Your voice, changed. Pick a tone.' : 'He couldn’t change this one. Keep it, or try again.',
     );
     hear(v);
   }
@@ -1482,9 +1497,10 @@ async function check() {
 const seg = (k) => [...$('ton').children].forEach((b, i) => (b.className = i === k ? 'on' : ''));
 function hear(v) {
   stop();
-  if (!v.him) return;
-  v.him.currentTime = 0;
-  v.him.play().catch(() => {});
+  const a = v.him || v.you;
+  if (!a) return;
+  a.currentTime = 0;
+  a.play().catch(() => {});
 }
 [...$('ton').children].forEach(
   (b, i) =>
@@ -1530,82 +1546,162 @@ function field(ph, btn) {
   } catch (e) {}
 }
 function write() {
+  if (hb) {
+    free();
+    cur.bk.to = 0;
+  }
   mode = 'write';
   cur.u.uW.value = 0;
   head('Write a note', 'Any language. He’ll hand it back to you.');
   field('Dear me,', 'Done');
 }
 const WIN = [
-  ['3 days', '3 DAYS'],
-  ['1 week', '1 WEEK'],
-  ['2 weeks', '2 WKS'],
-  ['1 month', '1 MTH'],
+  ['1 day', '1 DAY', 1],
+  ['3 days', '3 DAYS', 3],
+  ['1 week', '1 WEEK', 7],
+  ['1 month', '1 MTH', 30],
+  ['3 months', '3 MTHS', 91],
 ];
+const RH = 44;
 let way = 0,
-  ri = 1,
-  hr = 21;
-function roll(el, list, w, get, set) {
+  ri = 2;
+/* one wheel: drag it, or tap a row */
+function roll(el, list, side, get, set) {
   el.replaceChildren(
     ...list.map((n, i) => {
       const b = document.createElement('button');
       b.textContent = n;
-      b.onclick = () => b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      b.onclick = () =>
+        side
+          ? el.scrollTo({ left: i * side, behavior: 'smooth' })
+          : el.scrollTo({ top: i * RH, behavior: calm ? 'auto' : 'smooth' });
       return b;
     }),
   );
   el.onscroll = () => {
     if (mode !== 'when') return;
-    const i = clamp(Math.round(el.scrollLeft / w), 0, list.length - 1);
+    const i = clamp(Math.round(side ? el.scrollLeft / side : el.scrollTop / RH), 0, list.length - 1);
     if (i !== get()) {
       set(i);
       mark(el, i);
-      thud(620, 0.07, 0.04);
-      if (cur) cur.ry.v += 1.2;
+      thud(620, 0.05, 0.04);
+      if (cur) cur.ry.v += 0.5;
     }
   };
-  el.scrollLeft = get() * w;
+  if (side) el.scrollLeft = get() * side;
+  else el.scrollTop = get() * RH;
   mark(el, get());
 }
-const mark = (el, i) => [...el.children].forEach((b, k) => (b.className = k === i ? 'on' : ''));
+const mark = (el, i) => {
+  const o = el.querySelector('.on');
+  if (o) o.className = '';
+  if (el.children[i]) el.children[i].className = 'on';
+};
+/* the time you pick, held as day, hour, minute, half */
+const DAYS = 731,
+  W4 = ['wd', 'wh', 'wm', 'wp'].map($),
+  pk = [0, 0, 0, 0];
+const picked = () => day(pk[0]).setHours((pk[1] + 1 === 12 ? 0 : pk[1] + 1) + pk[3] * 12, pk[2], 0, 0);
+function dial(t) {
+  const d = new Date(t),
+    h = d.getHours();
+  pk[0] = clamp(Math.round((mid(t) - mid(Date.now())) / DAY), 0, DAYS - 1);
+  pk[1] = (h % 12 || 12) - 1;
+  pk[2] = d.getMinutes();
+  pk[3] = +(h > 11);
+}
+function wheels(smooth) {
+  if (smooth) {
+    W4.forEach((el, i) => el.scrollTo({ top: pk[i] * RH, behavior: calm ? 'auto' : 'smooth' }));
+    return;
+  }
+  const two = (n) => String(n).padStart(2, '0'),
+    wk = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  [
+    Array.from({ length: DAYS }, (_, i) => {
+      const d = day(i);
+      return i === 0
+        ? 'Today'
+        : i === 1
+          ? 'Tomorrow'
+          : i < 330
+            ? wk[d.getDay()] + ' ' + d.getDate() + ' ' + FULL[d.getMonth()].slice(0, 3)
+            : d.getDate() + ' ' + FULL[d.getMonth()].slice(0, 3) + ' ' + d.getFullYear();
+    }),
+    Array.from({ length: 12 }, (_, i) => String(i + 1)),
+    Array.from({ length: 60 }, (_, i) => two(i)),
+    ['AM', 'PM'],
+  ].forEach((L, k) =>
+    roll(
+      W4[k],
+      L,
+      0,
+      () => pk[k],
+      (i) => {
+        pk[k] = i;
+        told();
+      },
+    ),
+  );
+}
+/* 'Tomorrow, in 9 hours 5 min', and for far dates 'Fri 1 January, in 6 days' */
+const when2 = (t) => dayName(t) + ', in ' + left(t);
+/* says back exactly what is set, and won't let you pick a time that has gone */
+function told() {
+  if (mode !== 'when' || way !== 1) return;
+  const t = picked(),
+    late = t <= Date.now();
+  head(clk(t), late ? 'That time is gone. Pick a later one.' : when2(t));
+  $('a').classList.toggle('dim', late);
+}
+const JUMP = [
+  ['1 hour', () => Date.now() + HOUR],
+  ['Tonight', () => new Date().setHours(21, 0, 0, 0)],
+  ['Tomorrow', () => day(1).setHours(9, 0, 0, 0)],
+  ['1 week', () => day(7).setHours(9, 0, 0, 0)],
+  ['1 month', () => day(30).setHours(9, 0, 0, 0)],
+  ['1 year', () => day(365).setHours(9, 0, 0, 0)],
+];
 function setWay(k) {
   way = k;
   [...$('opt').children].forEach((b, i) => (b.className = i === k ? 'on' : ''));
-  app.classList.toggle('two', k === 1);
-  M.classList.toggle('on', k < 2);
+  M.classList.toggle('on', k === 0);
+  $('wheels').classList.toggle('on', k === 1);
+  $('a').classList.remove('dim');
+  lift.to = k === 1 ? 1.75 : 1;
   if (k === 0) {
-    ri = 1;
     roll(
       M,
       WIN.map((w) => w[0]),
       124,
       () => ri,
-      (i) => (ri = i),
+      (i) => {
+        ri = i;
+        guess();
+      },
     );
-    head('Let him decide', 'You won’t know which day. Never at night.');
+    guess();
   }
   if (k === 1) {
-    ri = 0;
-    roll(
-      M,
-      Array.from({ length: 90 }, (_, i) => {
-        const d = day(i + 1);
-        return d.getDate() + ' ' + FULL[d.getMonth()].slice(0, 3);
+    $('jump').replaceChildren(
+      ...JUMP.filter(([n, f]) => f() > Date.now()).map(([n, f]) => {
+        const b = document.createElement('button');
+        b.textContent = n;
+        b.onclick = () => {
+          thud(400, 0.1, 0.06);
+          dial(f());
+          wheels(1);
+        };
+        return b;
       }),
-      124,
-      () => ri,
-      (i) => (ri = i),
     );
-    roll(
-      H,
-      Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0') + ':00'),
-      90,
-      () => hr,
-      (i) => (hr = i),
-    );
-    head('Pick a day', 'He’ll be here, on the hour');
+    wheels();
+    told();
   }
   if (k === 2) head('Just keep it', 'It stays here. Open it any time.');
 }
+const guess = () =>
+  head('Let him decide', 'Any time before ' + long(day(WIN[ri][2])) + (SET.quiet ? '. Never at night.' : '.'));
 [...$('opt').children].forEach(
   (b, i) =>
     (b.onclick = () => {
@@ -1624,10 +1720,11 @@ function when() {
   thud(110, 0.35, 0.2);
   cur.sc.v -= 3;
   $('opt').classList.add('on');
-  lift.to = 1;
   $('a').textContent = 'Wrap it';
   dock('one');
-  setWay(0);
+  const old = cur.pick && cur.at > Date.now();
+  dial(old ? cur.at : Math.ceil((Date.now() + HOUR) / 3e5) * 3e5);
+  setWay(old ? 1 : cur.keep ? 2 : 0);
 }
 function excuse() {
   mode = 'excuse';
@@ -1638,27 +1735,35 @@ function excuse() {
   dock('two');
   $('a').classList.add('dim');
 }
-/* a day he picks: tomorrow or later, never while you sleep */
+/* a moment he picks: at least half an hour away, inside the window, never while you sleep */
 function some(n) {
-  const d = day(1 + Math.floor(Math.random() * n)),
-    a = SET.quiet ? 8 : 0,
-    b = SET.quiet ? 23 : 24;
-  return d.setHours(a + Math.floor(Math.random() * (b - a)), Math.floor(Math.random() * 60), 0, 0);
+  const a = Date.now() + HOUR / 2,
+    b = Math.max(a + HOUR, day(n).getTime());
+  for (let i = 0; i < 300; i++) {
+    const t = a + Math.random() * (b - a),
+      h = new Date(t).getHours();
+    if (!SET.quiet || (h >= 8 && h < 23)) return Math.floor(t / 6e4) * 6e4;
+  }
+  return b;
 }
 function wrap(v) {
   if ((mode !== 'when' && mode !== 'excuse') || !cur.kind) return;
   const o = cur,
     wasAsk = mode === 'excuse';
+  if (!wasAsk && way === 1 && picked() <= Date.now()) {
+    told();
+    return;
+  }
   let lab,
-    sm = 'He picks the day';
-  o.keep = false;
+    sm = 'He picks the time';
+  o.keep = o.pick = false;
+  o.by = 0;
   o.sub = '';
   if (wasAsk) {
     o.ex.push(v || T1.value.trim());
     const g = [7, 3, 1][Math.min(o.ex.length, 3) - 1],
       nx = [3, 1, 1][Math.min(o.ex.length, 3) - 1];
-    o.full = long(day(g));
-    if (g > 1) o.full = 'By ' + o.full;
+    o.by = day(g).getTime();
     o.at = some(g);
     o.sub =
       o.ex.length < 3
@@ -1668,18 +1773,16 @@ function wrap(v) {
     lab = ['??', g > 1 ? g + ' DAYS' : '1 DAY'];
     sm = o.ex.length + (o.ex.length > 1 ? ' excuses' : ' excuse') + ' so far';
   } else if (way === 0) {
-    const n = [3, 7, 14, 30][ri];
-    o.full = 'By ' + long(day(n));
+    const n = WIN[ri][2];
+    o.by = day(n).getTime();
     lab = ['??', WIN[ri][1]];
     o.at = some(n);
     o.ord = mid(day(n)) + DAY;
   } else if (way === 1) {
-    const d = day(ri + 1);
-    o.at = d.setHours(hr, 0, 0, 0);
-    o.full = d.getDate() + ' ' + FULL[d.getMonth()];
-    o.sub = 'At ' + String(hr).padStart(2, '0') + ':00. He’ll be here.';
-    lab = D3(d);
-    sm = 'At ' + String(hr).padStart(2, '0') + ':00';
+    o.at = picked();
+    o.pick = true;
+    lab = D3(new Date(o.at));
+    sm = 'At ' + clk(o.at);
     o.ord = o.at;
   } else {
     o.keep = true;
@@ -1738,6 +1841,7 @@ function rewrap(o, lb) {
 }
 /* ---------- more, settings, the buzz ---------- */
 function sheet(rowsL) {
+  if (mode !== 'home' && mode !== 'when') return;
   const d = $('sheet').firstElementChild;
   d.replaceChildren(
     ...rowsL.map(([t, v, f]) => {
@@ -1777,24 +1881,10 @@ $('more').onclick = () => {
   if (mode !== 'home') return;
   const o = items[sel],
     L = [];
-  if (o && !o.today && !o.keep)
+  if (o && !o.today)
     L.push([
-      'Open it now',
-      'Don’t wait for him',
-      () => {
-        arrive(o);
-        sel = 0;
-        pos.set(0);
-        free();
-        goHome();
-        push(o);
-        buzz([60, 60, 60]);
-      },
-    ]);
-  if (locked(o))
-    L.push([
-      'Change the day',
-      o.full,
+      o.keep ? 'Give it a time' : 'Change the time',
+      o.pick ? clk(o.at) : '',
       () => {
         free();
         cur = o;
@@ -1816,7 +1906,7 @@ $('more').onclick = () => {
               items
                 .map((q, i) => [
                   name(q),
-                  q.today ? 'Now' : q.full,
+                  q.today ? 'Now' : q.pick ? title(q) + ', ' + clk(q.at) : title(q),
                   () => {
                     free();
                     sel = i;
@@ -1897,43 +1987,45 @@ $('more').onclick = () => {
     () => {
       setTimeout(
         () =>
-          sheet([
-            ['Sound', ...tog('sound')],
-            ['Buzz', ...tog('buzz')],
+          sheet(
             [
-              'Notifications',
-              () => (SET.reach ? 'On' : SET.no ? 'Blocked in phone settings' : 'Off'),
-              (b) => {
-                if (SET.reach) SET.reach = 0;
-                else {
-                  SET.reach = 1;
-                  phone.ask().then((ok) => {
-                    SET.reach = +ok;
-                    SET.no = +!ok;
-                    b();
-                    settle();
-                  });
-                }
-                return true;
-              },
-            ],
-            [
-              'Never at night',
-              () => (SET.quiet ? '23:00 to 08:00' : 'Off'),
-              () => {
-                SET.quiet ^= 1;
-                return true;
-              },
-            ],
-            [
-              'His tone',
-              () => TN[SET.tone],
-              () => {
-                SET.tone = (SET.tone + 1) % 3;
-                return true;
-              },
-            ],
-          ]),
+              ['Sound', ...tog('sound')],
+              ['Buzz', ...tog('buzz')],
+              phone.NATIVE && [
+                'Notifications',
+                () => (SET.reach ? 'On' : SET.no ? 'Blocked in phone settings' : 'Off'),
+                (b) => {
+                  if (SET.reach) SET.reach = 0;
+                  else {
+                    SET.reach = 1;
+                    phone.ask().then((ok) => {
+                      SET.reach = +ok;
+                      SET.no = +!ok;
+                      b();
+                      settle();
+                    });
+                  }
+                  return true;
+                },
+              ],
+              [
+                'Never at night',
+                () => (SET.quiet ? '11 PM to 8 AM' : 'Off'),
+                () => {
+                  SET.quiet ^= 1;
+                  return true;
+                },
+              ],
+              [
+                'His tone',
+                () => TN[SET.tone],
+                () => {
+                  SET.tone = (SET.tone + 1) % 3;
+                  return true;
+                },
+              ],
+            ].filter(Boolean),
+          ),
         180,
       );
     },
@@ -1954,23 +2046,6 @@ function toast(undo, msg) {
     if (undo) undo();
   };
 }
-let nt = 0;
-function notify(t) {
-  const n = $('note');
-  n.lastElementChild.textContent = t;
-  n.classList.add('on');
-  clearTimeout(nt);
-  nt = setTimeout(() => n.classList.remove('on'), 5200);
-}
-$('note').onclick = () => {
-  $('note').classList.remove('on');
-  const o = items[0];
-  if (mode === 'home' && o && o.today) {
-    sel = 0;
-    pos.set(0);
-    focus();
-  }
-};
 /* the app went to the background: stop talking, and close the mic with what it has */
 function leave() {
   if (mode === 'play' && playing) stop();
@@ -2007,7 +2082,44 @@ function tapped(id) {
     homeText();
   }
 }
-async function begin(sample) {
+/* ---------- opening: dark, the tube catches, he looks up, his name, and you're in ---------- */
+let ot = 0,
+  opened = null;
+function opening() {
+  if (calm || (window.__man && !window.__film)) {
+    app.classList.remove('opening');
+    return Promise.resolve();
+  }
+  ot = 0;
+  mode = 'open';
+  head('Tyler Durden', '');
+  return new Promise((ok) => (opened = ok));
+}
+/* how bright the tube is at each moment: two weak tries, then it holds */
+const FLICK = [0.35, 0.012, 0.42, 0.5, 0.62, 0.02, 0.68, 0.7, 0.74, 0.1, 0.82, 0.8, 0.9, 0.4];
+const lamp = (t) => {
+  for (let i = 0; i < FLICK.length; i += 2) if (t < FLICK[i]) return FLICK[i + 1];
+  return 1;
+};
+function film(dt) {
+  if (!he.ready) return;
+  const was = ot;
+  ot += dt;
+  if (was < 0.9 && ot >= 0.9) {
+    app.classList.add('named');
+    buzz(14);
+  }
+  if (ot > 2.3) cutFilm();
+}
+function cutFilm() {
+  if (!opened) return;
+  const ok = opened;
+  opened = null;
+  app.classList.remove('opening', 'named');
+  ok();
+}
+async function begin() {
+  const shown = opening();
   let L = [],
     st,
     seen;
@@ -2015,14 +2127,10 @@ async function begin(sample) {
     [L, st, seen] = await Promise.all([phone.bars(), phone.get('set'), phone.get('in')]);
   } catch (e) {}
   Object.assign(SET, st || {});
+  /* the first build came with a recorded sample. Nobody asked for it. */
+  L = L.filter((r) => r.kind !== 'demo' || void phone.lose(r.id).catch(() => {}));
   L.sort((a, b) => b.today - a.today || (a.today ? (b.at || 0) - (a.at || 0) : a.ord - b.ord)).forEach((r) => {
-    const o = make({
-      ...r,
-      words: r.kind === 'demo' ? sample.words : null,
-      v: alive(r.v),
-      ex: r.ex.map((e) => (typeof e === 'string' ? e : alive(e))),
-    });
-    if (r.kind === 'demo') o.base = o.u.tA.value;
+    const o = make({ ...r, words: null, v: alive(r.v), ex: r.ex.map((e) => (typeof e === 'string' ? e : alive(e))) });
     if (r.done) {
       S.remove(o.g);
       dones.push(o);
@@ -2030,14 +2138,9 @@ async function begin(sample) {
   });
   dones.sort((a, b) => b.done - a.done);
   hi = L.length;
-  if (!seen && !L.length) {
-    const o = make(sample);
-    o.base = o.u.tA.value;
-    items.push(o);
-    save(o);
-  }
+  await shown;
   size();
-  if (!seen) {
+  if (!seen && !L.length) {
     intro();
     return;
   }
@@ -2085,7 +2188,7 @@ $('x').onclick = () => {
     return;
   }
   if (cur && items.includes(cur)) {
-    cur.u.tB.value = cur.u.tA.value = cur.base || NONE;
+    cur.u.tB.value = cur.u.tA.value = NONE;
     cur.u.uW.value = 0;
     cur.peel.set(cur.peel.x);
     const p = cur.peel.x;
@@ -2110,23 +2213,13 @@ $('b').onclick = () => {
 };
 $('a').onclick = () => {
   if (mode === 'intro') {
-    unlock();
-    goHome();
-    push(items[0], 500);
     thud(70, 0.4, 0.3);
-    if (APP) phone.set('in', 1).catch(() => {});
-    else
-      setTimeout(() => {
-        if (mode === 'home') {
-          buzz([60, 60, 60]);
-          notify('You left yourself something. 0:13');
-        }
-      }, 3200);
+    phone.set('in', 1).catch(() => {});
+    record(1);
   } else if (mode === 'home') {
     const o = items[sel];
-    if (!o || locked(o)) {
-      if (!hb) record();
-    } else focus();
+    if (o) focus();
+    else if (!hb) record(1);
   } else if (mode === 'play' && ph && ph.note) {
     thud(300, 0.12, 0.06);
     nextPart();
@@ -2135,13 +2228,17 @@ $('a').onclick = () => {
     thud(300, 0.12, 0.06);
   } else if (mode === 'ask') wash();
   else if (mode === 'check') {
-    if (cur.v && cur.v.him) when();
+    if (cur.v && cur.v.you && $('top').firstElementChild.textContent !== 'One second') when();
   } else if (mode === 'write') {
     if (T1.value.trim()) when();
   } else if (mode === 'excuse') {
     if (T1.value.trim()) wrap();
   } else if (mode === 'when') {
-    if (way < 2 && !SET.asked) {
+    if (way === 1 && picked() <= Date.now()) {
+      told();
+      return;
+    }
+    if (phone.NATIVE && way < 2 && !SET.asked) {
       SET.asked = 1;
       sheet([
         [
@@ -2167,16 +2264,6 @@ $('a').onclick = () => {
     } else wrap();
   }
 };
-function nope(o) {
-  he.no();
-  o.ry.v += 13;
-  o.sc.v -= 1.5;
-  thud(95, 0.3, 0.18);
-  buzz([20, 30, 20]);
-  head('Nice try', 'He’ll find you.');
-  clearTimeout(nope.t);
-  nope.t = setTimeout(() => mode === 'home' && homeText(), 1500);
-}
 /* ---------- fingers ---------- */
 let g = null,
   tilt = [0, 0];
@@ -2185,8 +2272,12 @@ const P = (e) => {
   return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
 };
 app.addEventListener('pointerdown', (e) => {
-  unlock();
-  if (e.target.closest('button,#months,#hrs,.seg,textarea,#sheet')) return;
+  if (AC && AC.state === 'suspended') AC.resume();
+  if (mode === 'open') {
+    cutFilm();
+    return;
+  }
+  if (e.target.closest('button,#wheels,#months,.seg,textarea,#sheet')) return;
   const [x, y] = P(e);
   g = { x, y, x0: x, y0: y, t: performance.now(), v: 0, p: mode === 'peel' ? cur.peel.x : pos.x };
   try {
@@ -2245,12 +2336,12 @@ function up() {
     if (tap) {
       const s = g.x < 0.17 ? -1 : g.x > 0.83 ? 1 : 0;
       if (s) pos.to = clamp(sel + s, 0, items.length - 1);
-      else if (g.y > 0.2 && g.y < 0.8 && items[sel]) items[sel].today || items[sel].keep ? focus() : nope(items[sel]);
+      else if (g.y > 0.2 && g.y < 0.8 && items[sel]) focus();
     } else pos.to = clamp(Math.round(pos.x - g.v * 190), Math.max(0, sel - 1), Math.min(items.length - 1, sel + 1));
   }
   if (mode === 'ask' && tap && g.y > 0.2 && g.y < 0.8) hearIt();
-  if (mode === 'check' && tap && cur.v && cur.v.him) {
-    const a = cur.v.him;
+  if (mode === 'check' && tap && cur.v && cur.v.you) {
+    const a = cur.v.him || cur.v.you;
     a.paused ? hear(cur.v) : a.pause();
   }
   if (mode === 'peel') {
@@ -2271,7 +2362,6 @@ addEventListener('keydown', (e) => {
   const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
   if (d && mode === 'home' && !hb) pos.to = clamp(sel + d, 0, items.length - 1);
   if (d > 0 && mode === 'peel') cur.peel.to = 1;
-  if (d && mode === 'when') M.scrollTo({ left: (ri + d) * 124, behavior: 'smooth' });
   if (d && mode === 'wash') {
     rub += 0.12;
     blow(d * 0.4, BY, 0.4, 20);
@@ -2316,6 +2406,8 @@ function tick(dt) {
   if ((dt0 += dt) > 1) {
     dt0 = 0;
     if (mode === 'home' && !hb && !g && !$('sheet').classList.contains('on')) due();
+    if (mode === 'home' && locked(items[sel]) && items[sel].pick) homeText();
+    told();
   }
   if ($('more').classList.contains('on') !== (mode === 'home')) $('more').classList.toggle('on');
   pos.step(dt);
@@ -2336,6 +2428,7 @@ function tick(dt) {
   HH = 2 * far * Math.tan((13 * Math.PI) / 180);
   BS = 0.104 * HH * (1 + 0.03 * z);
   BY = -0.18 * HH;
+  if (mode === 'open') film(dt);
   if (mode === 'play') {
     speakPart(dt);
     if (mode === 'play') clock();
@@ -2367,6 +2460,7 @@ function tick(dt) {
     }
     if (rt >= 120) micTap();
   }
+  letGo();
   const lv = clamp(lvl.step(dt), 0, 1.2),
     all = items.includes(cur) || !cur || !cur.g.parent || mode === 'home' ? items : [...items, cur];
   all.forEach((o) => {
@@ -2377,7 +2471,7 @@ function tick(dt) {
     const push = mode !== 'home' && o !== cur ? z * (k === 0 ? -1 : Math.sign(k)) * 1.9 : 0;
     o.g.visible = mode !== 'intro' && Math.abs(k) < 2.2 && !(mode !== 'home' && o !== cur && z > 0.9);
     const bk = o.bk.step(dt),
-      lb = Math.max(solo ? lf : 0, bk),
+      lb = Math.max(solo ? Math.min(lf, 1) : 0, bk),
       sy = o.sy.step(dt),
       sx = o.sx.step(dt) * 0,
       ry = o.ry.step(dt),
@@ -2386,11 +2480,13 @@ function tick(dt) {
     const gr = o === hb ? clamp(bk) : 0;
     o.g.position.set(
       k * GAP * 0.74 + push + sx + gr * GX,
-      BY + sy + lb * 0.62 + gr * GY,
+      BY + sy + lb * 0.62 + gr * GY + (solo ? Math.max(0, lf - 1) * 0.8 : 0),
       -Math.min(Math.abs(k), 2) * 1.5,
     );
     const w = mode === 'wash' && solo ? 1 - ease(clamp(rub)) * 0.62 : 1;
-    o.g.scale.setScalar(BS * sc * w * (1 + (solo ? lv * 0.05 : 0)) * (1 - lb * 0.36));
+    o.g.scale.setScalar(
+      BS * sc * w * (1 + (solo ? lv * 0.05 : 0)) * (1 - lb * 0.36) * (1 - (solo ? Math.max(0, lf - 1) * 0.26 : 0)),
+    );
     {
       const q = (1 - Math.abs(side)) * (1 - gr);
       o.g.rotation.set(
@@ -2422,7 +2518,10 @@ function tick(dt) {
     he.tick(dt, {
       hb,
       push: shove,
+      touch,
       mode: mode === 'xrec' ? 'rec' : mode,
+      lamp: mode === 'open' ? lamp(ot) : -1,
+      rise: clamp((ot - 0.9) / 1.2),
       tilt,
       asp: cam.aspect,
       cam,
@@ -2430,10 +2529,8 @@ function tick(dt) {
       playing,
       peel: cur ? cur.peel.x : 0,
       open: !!(o && (o.today || o.keep)),
-      mo: ph && !ph.demo ? mo : null,
+      mo,
       empty: !o,
-      who: voice ? 'you' : 'him',
-      at: pt * (voice ? RT : 1) - ((AC && AC.outputLatency) || 0) + 0.02,
     });
     R.toneMappingExposure = mix(0.34, 1.08, he.light);
   }
@@ -2462,54 +2559,12 @@ document.fonts
   .catch(() => {})
   .then(async () => {
     NONE = blank();
-    const sample = {
-      hue: '#2456ff',
-      words: ['ASK', 'FOR', 'IT'],
-      today: true,
-      kind: 'demo',
-      ex: [],
-      made: Date.now() - 42 * DAY,
-      ago: APP ? 'A sample. Yours come next.' : null,
-      lab: APP ? ['TRY', 'THIS'] : D3(new Date(Date.now() - 42 * DAY)),
-      small: 'Open me',
-    };
-    if (!APP) {
-      const a = make(sample);
-      a.base = a.u.tA.value;
-      items.push(
-        a,
-        make({
-          hue: '#c9283a',
-          words: null,
-          full: 'January',
-          kind: 'text',
-          text: 'Did you call her? You said after New Year.',
-          ex: [],
-          sub: 'Some day in there. He won’t say which.',
-          ord: 20,
-          lab: ['??', 'JAN'],
-        }),
-        make({
-          hue: '#e9b41f',
-          words: null,
-          full: 'March',
-          kind: 'text',
-          text: 'Exams are done. Ship the app.',
-          ex: [],
-          sub: 'Some day in there. He won’t say which.',
-          ord: 80,
-          lab: ['??', 'MAR'],
-        }),
-      );
-    }
-    CT = CUE.map((q) => press(q[1]));
-    if (APP) {
-      phone.wire({ tap: tapped, back });
-      await begin(sample);
-    } else {
-      size();
-      intro();
-    }
+    phone.wire({ tap: tapped, back });
+    size();
+    if (R.compile) R.compile(S, cam);
+    requestAnimationFrame(loop);
+    window.__step = { tick, ready: () => he.ready && mode === 'open' };
+    await begin();
     addEventListener('resize', size);
     window.__t = {
       save,
@@ -2533,14 +2588,11 @@ document.fonts
       get mode() {
         return mode;
       },
-      set pt(v) {
-        pt = v;
-      },
+      dial,
+      wheels,
       go: { focus, startPlay, ask, wash, record, write, when, excuse, wrap, setWay },
       cur: () => cur,
       setRub: (v) => (rub = v),
       pos,
     };
-    if (R.compile) R.compile(S, cam);
-    requestAnimationFrame(loop);
   });

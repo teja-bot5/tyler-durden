@@ -68,32 +68,44 @@ shot('1-hello');
 await js("document.querySelector('#a').click()");
 await nap(20);
 shot('2-home');
-check('he hands over the sample', await js("__t.mode === 'home' && __t.items.length === 1"));
+check('he pushes over an empty bar', await js("__t.mode === 'ready' && __t.items.length === 0"));
 check('it knows it is on a phone', await js('Capacitor.isNativePlatform()'));
 console.log('     insets', await js("getComputedStyle(document.querySelector('#top')).top + ' ' + innerWidth + 'x' + innerHeight"));
 
-const mic = await js(`(async () => { try { const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const r = new MediaRecorder(s), c = []; r.ondataavailable = (e) => c.push(e.data); r.start();
-  await new Promise((q) => setTimeout(q, 1500)); await new Promise((q) => { r.onstop = q; r.stop(); });
-  s.getTracks().forEach((t) => t.stop()); return r.mimeType + ' ' + c.reduce((a, b) => a + b.size, 0); } catch (e) { return 'no: ' + e; } })()`);
-check('the microphone records', !String(mic).startsWith('no') && !String(mic).startsWith('ERR'), mic);
-
-/* leave a note, then make it due in 75 seconds and close the app */
-await js("(__t.go.record(), __t.go.write(), document.querySelector('#txt').value = 'Call Amma', document.querySelector('#txt').dispatchEvent(new Event('input')), 1)");
+/* say something, with the app's own button */
+const tap = (sel) => js(`document.querySelector('${sel}').click()`);
+const top = () => js("document.querySelector('#top').innerText.replace(/\\s+/g, ' ')");
+await tap('#m');
+check('the microphone opens', await until(js, "__t.mode === 'rec'", 20), await top());
+await nap(6);
+await tap('#m');
+check('the voice comes back changed', await until(js, "document.querySelector('#top').innerText.startsWith('Now it')", 60), await top());
+shot('3-voice');
+await tap('#a');
 await nap(3);
-shot('3-note');
-await js("document.querySelector('#a').click()");
-await nap(4);
-shot('4-when');
-await js("document.querySelector('#a').click()");
+await tap('#a');
 await nap(1);
 await js("[...document.querySelectorAll('#sheet button')].find((b) => b.textContent.startsWith('Let him')).click()");
-check('the note is wrapped', await until(js, "__t.mode === 'home' && __t.items.length === 2", 60));
+check('the voice is wrapped', await until(js, "__t.mode === 'home' && __t.items.length === 1", 60), await top());
+
+/* leave a note for two minutes from now, on the real wheels, and close the app */
+await tap('#b');
+await js("(document.querySelector('#txt').value = 'Call Amma', document.querySelector('#txt').dispatchEvent(new Event('input')), 1)");
 await nap(3);
-shot('5-shelf');
-await js('(async () => { __t.items[1].at = Date.now() + 90000; __t.SET.reach = 1; __t.save(__t.items[1]); await __t.line; __t.plan(); return 1; })()');
+shot('4-note');
+await tap('#a');
+await nap(2);
+await tap('#opt button:nth-child(2)');
+await nap(1);
+await js('(__t.dial(Date.now() + 3 * 60000), __t.wheels(), 1)');
 await nap(3);
-console.log(adb('dumpsys alarm').split('\n').filter((l) => l.includes(ID)).slice(0, 6).join('\n'));
+shot('5-time');
+console.log('     set to', await top());
+await tap('#a');
+check('the note is wrapped', await until(js, "__t.mode === 'home' && __t.items.length === 2", 60), await top());
+await nap(3);
+shot('6-shelf');
+const due = await js("__t.items.find((o) => o.kind === 'text').at");
 adb('input keyevent KEYCODE_HOME');
 await nap(12);
 adb(`am kill ${ID}`);
@@ -101,21 +113,21 @@ await nap(3);
 const alive = sh(`adb shell pidof ${ID} || true`).trim();
 check('Android has shut the app down', !alive, alive);
 let seen = false;
-for (let i = 0; i < 60 && !seen; i++) {
+for (let i = 0; i < 100 && !seen; i++) {
   await nap(3);
   seen = adb('dumpsys notification --noredact').includes('You left yourself something');
 }
-check('the notification arrives while the app is closed', seen);
+check('the notification arrives while the app is closed', seen, `${Math.round((Date.now() - due) / 1000)} seconds after the minute it was set for`);
 adb('cmd statusbar expand-notifications');
 await nap(4);
-shot('6-notification');
+shot('7-notification');
 adb('cmd statusbar collapse');
 adb(`am start -n ${ID}/.MainActivity`);
 await nap(4);
 js = await page();
 check('and he brings the note when you open it', await until(js, "!!window.__t && __t.mode === 'home' && __t.items[0].kind === 'text' && !!__t.items[0].today"));
 await nap(12);
-shot('7-back');
+shot('8-back');
 adb('input keyevent KEYCODE_BACK');
 let front = true;
 for (let i = 0; i < 20 && front; i++) {
@@ -133,10 +145,10 @@ adb('logcat -c');
 sh('adb install -r -g android/app/build/outputs/apk/release/app-release.apk');
 adb(`am start -n ${ID}/.MainActivity`);
 await nap(25);
-shot('8-release-hello');
+shot('9-release-hello');
 adb('input tap 270 1085');
 await nap(20);
-shot('9-release-home');
+shot('10-release-home');
 const log = sh('adb logcat -d');
 check('the release build stays open', adb(`pidof ${ID} || true`).trim() !== '');
 check('its phone parts answer', /Registered channel|createNotificationChannel|channel.*back/i.test(adb(`dumpsys notification | grep -A40 ${ID} || true`)));

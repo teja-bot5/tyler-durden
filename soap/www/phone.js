@@ -1,7 +1,7 @@
 /* What the page needs from a real phone: a place to keep messages, and a tap on the shoulder later. */
 const C = window.Capacitor;
-export const NATIVE = !!(C && C.isNativePlatform && C.isNativePlatform()),
-  APP = NATIVE || /[?&]app\b/.test(location.search);
+export const NATIVE = !!(C && C.isNativePlatform && C.isNativePlatform());
+
 let db;
 const base = () =>
   (db =
