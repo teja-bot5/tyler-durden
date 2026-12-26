@@ -51,20 +51,24 @@ const note = (n) => ({
   schedule: { at: new Date(n.at), allowWhileIdle: true },
   extra: { id: n.id },
 });
+/* What should be waiting, always the newest list. A slow phone answers late, and an old list must never cancel a new alarm. */
+let want = [];
 /* Set the alarm the moment you hand something over. People close an app right after, so nothing may come before this. */
 export const alarm = (n) => {
+  want = want.filter((q) => q.id !== n.id).concat(n);
   if (LN) LN.schedule({ notifications: [note(n)] }).catch((e) => console.warn('alarm', e && e.message));
 };
-/* and then keep the phone's list the same as ours: drop what shouldn't be there, set the rest again under the same id */
+/* and then make the phone's list the same as ours: drop what shouldn't be there, set the rest again under the same id */
 let job = Promise.resolve();
 export function wake(list) {
+  want = list;
   if (LN)
     job = job
       .then(async () => {
         const p = await LN.getPending(),
-          old = p.notifications.filter((n) => !list.some((q) => q.id === n.id));
+          old = p.notifications.filter((n) => !want.some((q) => q.id === n.id));
         if (old.length) await LN.cancel({ notifications: old.map((n) => ({ id: n.id })) });
-        if (list.length) await LN.schedule({ notifications: list.map(note) });
+        if (want.length) await LN.schedule({ notifications: want.map(note) });
       })
       .catch((e) => console.warn('wake', e && e.message));
   return job;

@@ -572,7 +572,9 @@ const calls = (o) => SET.reach && locked(o) && o.at > Date.now(),
     body: 'You left yourself something.' + (o.v ? ' ' + size1(o.v) : ''),
   });
 function plan() {
-  phone.wake(items.filter(calls).map(bell));
+  /* the bar being wrapped right now is not on the counter yet, but its alarm counts */
+  const all = cur && cur.kind && mode === 'wrap' && !items.includes(cur) ? [...items, cur] : items;
+  phone.wake(all.filter(calls).map(bell));
 }
 const settle = () => {
   phone.set('set', { ...SET }).then(plan, () => {});

@@ -87,7 +87,10 @@ with sync_playwright() as p:
 
     def record(start='#m'):
         click(start)
-        page.wait_for_timeout(700)
+        for _ in range(40):
+            if js('__t.mode').endswith('rec'):
+                break
+            page.wait_for_timeout(200)
         for _ in range(9):
             page.wait_for_timeout(200)
             go(0.2)
